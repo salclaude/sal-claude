@@ -1,5 +1,5 @@
 # Draf VTT — 12 hook (Video A shade + Video B bahan)
-Hanya babak pertama (hook) berbeza. Babak lain sama dalam setiap video.
+Video A guna footage dinding batu + video 2. Video B guna video baru (dalam kereta).
 
 ---
 
@@ -271,7 +271,7 @@ SPF30 • Halal • Dermatologist Tested
 
 ---
 
-# VIDEO B — BAHAN-BAHAN (15 s)
+# VIDEO B — BAHAN-BAHAN (15 s, video baru)
 
 ## B1 — hitam + merah
 
@@ -279,31 +279,30 @@ SPF30 • Halal • Dermatologist Tested
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:04.000
+00:00:00.000 --> 00:00:03.500
 Apa sebenarnya ada dalam
 BB Cushion ni?
 Jom tengok bahan-bahannya
 
 2
-00:00:04.000 --> 00:00:06.000
+00:00:03.500 --> 00:00:05.500
 BAHAN 1/3: 8X Hyaluronic Acids
 Bantu kulit terasa lembap & selesa
 
 3
-00:00:06.000 --> 00:00:08.000
+00:00:05.500 --> 00:00:07.500
 BAHAN 2/3: Niacinamide
 Bantu kulit nampak lebih sekata
 
 4
-00:00:08.000 --> 00:00:10.000
+00:00:07.500 --> 00:00:09.500
 BAHAN 3/3: D-Panthenol
 Pro-Vitamin B5, bantu kulit rasa lembut
 
 5
-00:00:10.000 --> 00:00:12.000
+00:00:09.500 --> 00:00:12.000
 Tekstur ringan, mudah diratakan
 Liputan boleh dibina
-SPF30 • Halal • Dermatologist Tested
 
 6
 00:00:12.000 --> 00:00:15.000
@@ -311,6 +310,7 @@ BAHAN UTAMA, SATU CUSHION
 1. 8X Hyaluronic Acids
 2. Niacinamide
 3. D-Panthenol
+SPF30 • Halal • Dermatologist Tested
 Tekan beg kuning 🛒
 ```
 
@@ -320,31 +320,30 @@ Tekan beg kuning 🛒
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:04.000
+00:00:00.000 --> 00:00:03.500
 BB Cushion dengan
 8X Hyaluronic Acids?
 Save video ni untuk refer nanti!
 
 2
-00:00:04.000 --> 00:00:06.000
+00:00:03.500 --> 00:00:05.500
 BAHAN 1/3: 8X Hyaluronic Acids
 Bantu kulit terasa lembap & selesa
 
 3
-00:00:06.000 --> 00:00:08.000
+00:00:05.500 --> 00:00:07.500
 BAHAN 2/3: Niacinamide
 Bantu kulit nampak lebih sekata
 
 4
-00:00:08.000 --> 00:00:10.000
+00:00:07.500 --> 00:00:09.500
 BAHAN 3/3: D-Panthenol
 Pro-Vitamin B5, bantu kulit rasa lembut
 
 5
-00:00:10.000 --> 00:00:12.000
+00:00:09.500 --> 00:00:12.000
 Tekstur ringan, mudah diratakan
 Liputan boleh dibina
-SPF30 • Halal • Dermatologist Tested
 
 6
 00:00:12.000 --> 00:00:15.000
@@ -352,6 +351,7 @@ BAHAN UTAMA, SATU CUSHION
 1. 8X Hyaluronic Acids
 2. Niacinamide
 3. D-Panthenol
+SPF30 • Halal • Dermatologist Tested
 Tekan beg kuning 🛒
 ```
 
@@ -361,31 +361,30 @@ Tekan beg kuning 🛒
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:04.000
+00:00:00.000 --> 00:00:03.500
 Apa beza BB Cushion dengan
 foundation biasa?
 Jom kenal satu-satu
 
 2
-00:00:04.000 --> 00:00:06.000
+00:00:03.500 --> 00:00:05.500
 BAHAN 1/3: 8X Hyaluronic Acids
 Bantu kulit terasa lembap & selesa
 
 3
-00:00:06.000 --> 00:00:08.000
+00:00:05.500 --> 00:00:07.500
 BAHAN 2/3: Niacinamide
 Bantu kulit nampak lebih sekata
 
 4
-00:00:08.000 --> 00:00:10.000
+00:00:07.500 --> 00:00:09.500
 BAHAN 3/3: D-Panthenol
 Pro-Vitamin B5, bantu kulit rasa lembut
 
 5
-00:00:10.000 --> 00:00:12.000
+00:00:09.500 --> 00:00:12.000
 Tekstur ringan, mudah diratakan
 Liputan boleh dibina
-SPF30 • Halal • Dermatologist Tested
 
 6
 00:00:12.000 --> 00:00:15.000
@@ -393,6 +392,7 @@ BAHAN UTAMA, SATU CUSHION
 1. 8X Hyaluronic Acids
 2. Niacinamide
 3. D-Panthenol
+SPF30 • Halal • Dermatologist Tested
 Tekan beg kuning 🛒
 ```
 
@@ -402,31 +402,30 @@ Tekan beg kuning 🛒
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:04.000
+00:00:00.000 --> 00:00:03.500
 Makeup boleh jaga
 kelembapan kulit?
 Jom tengok bahan dalamnya
 
 2
-00:00:04.000 --> 00:00:06.000
+00:00:03.500 --> 00:00:05.500
 BAHAN 1/3: 8X Hyaluronic Acids
 Bantu kulit terasa lembap & selesa
 
 3
-00:00:06.000 --> 00:00:08.000
+00:00:05.500 --> 00:00:07.500
 BAHAN 2/3: Niacinamide
 Bantu kulit nampak lebih sekata
 
 4
-00:00:08.000 --> 00:00:10.000
+00:00:07.500 --> 00:00:09.500
 BAHAN 3/3: D-Panthenol
 Pro-Vitamin B5, bantu kulit rasa lembut
 
 5
-00:00:10.000 --> 00:00:12.000
+00:00:09.500 --> 00:00:12.000
 Tekstur ringan, mudah diratakan
 Liputan boleh dibina
-SPF30 • Halal • Dermatologist Tested
 
 6
 00:00:12.000 --> 00:00:15.000
@@ -434,6 +433,7 @@ BAHAN UTAMA, SATU CUSHION
 1. 8X Hyaluronic Acids
 2. Niacinamide
 3. D-Panthenol
+SPF30 • Halal • Dermatologist Tested
 Tekan beg kuning 🛒
 ```
 
@@ -443,31 +443,30 @@ Tekan beg kuning 🛒
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:04.000
+00:00:00.000 --> 00:00:03.500
 Kenapa kulit nampak kering
 lepas solek?
 Mungkin kulit perlukan hidrasi
 
 2
-00:00:04.000 --> 00:00:06.000
+00:00:03.500 --> 00:00:05.500
 BAHAN 1/3: 8X Hyaluronic Acids
 Bantu kulit terasa lembap & selesa
 
 3
-00:00:06.000 --> 00:00:08.000
+00:00:05.500 --> 00:00:07.500
 BAHAN 2/3: Niacinamide
 Bantu kulit nampak lebih sekata
 
 4
-00:00:08.000 --> 00:00:10.000
+00:00:07.500 --> 00:00:09.500
 BAHAN 3/3: D-Panthenol
 Pro-Vitamin B5, bantu kulit rasa lembut
 
 5
-00:00:10.000 --> 00:00:12.000
+00:00:09.500 --> 00:00:12.000
 Tekstur ringan, mudah diratakan
 Liputan boleh dibina
-SPF30 • Halal • Dermatologist Tested
 
 6
 00:00:12.000 --> 00:00:15.000
@@ -475,6 +474,7 @@ BAHAN UTAMA, SATU CUSHION
 1. 8X Hyaluronic Acids
 2. Niacinamide
 3. D-Panthenol
+SPF30 • Halal • Dermatologist Tested
 Tekan beg kuning 🛒
 ```
 
@@ -484,31 +484,30 @@ Tekan beg kuning 🛒
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:04.000
+00:00:00.000 --> 00:00:03.500
 Baca dulu bahan
 sebelum beli?
 Ni 3 bahan utama dia
 
 2
-00:00:04.000 --> 00:00:06.000
+00:00:03.500 --> 00:00:05.500
 BAHAN 1/3: 8X Hyaluronic Acids
 Bantu kulit terasa lembap & selesa
 
 3
-00:00:06.000 --> 00:00:08.000
+00:00:05.500 --> 00:00:07.500
 BAHAN 2/3: Niacinamide
 Bantu kulit nampak lebih sekata
 
 4
-00:00:08.000 --> 00:00:10.000
+00:00:07.500 --> 00:00:09.500
 BAHAN 3/3: D-Panthenol
 Pro-Vitamin B5, bantu kulit rasa lembut
 
 5
-00:00:10.000 --> 00:00:12.000
+00:00:09.500 --> 00:00:12.000
 Tekstur ringan, mudah diratakan
 Liputan boleh dibina
-SPF30 • Halal • Dermatologist Tested
 
 6
 00:00:12.000 --> 00:00:15.000
@@ -516,5 +515,6 @@ BAHAN UTAMA, SATU CUSHION
 1. 8X Hyaluronic Acids
 2. Niacinamide
 3. D-Panthenol
+SPF30 • Halal • Dermatologist Tested
 Tekan beg kuning 🛒
 ```
