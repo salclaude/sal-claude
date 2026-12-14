@@ -2,7 +2,7 @@
   A = shade (video 1 + slide shade kecil + CTA swatch)
   B = bahan-bahan (pembuka video 1 + 3 bahan atas video 2 + slide ringkasan)
 Guna: python3 split.py <video1> <video2> <folder_output> <folder_font>"""
-import math, subprocess, sys
+import math, os, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -12,6 +12,13 @@ W, H = 1080, 1920
 F = lambda name, size: ImageFont.truetype(str(FONTS / f"Poppins-{name}.ttf"), size)
 BLACK, WHITE, RED, GOLDL = "#111111", "#FFFFFF", "#E8263C", "#E2B867"
 GLOW = (255, 255, 255, 235)
+# Warna aksen: WARNA=hitam-merah (lalai) atau hitam-putih
+PUTIH = os.environ.get("WARNA") == "hitam-putih"
+ACC, ACC_ST = (WHITE, BLACK) if PUTIH else (RED, WHITE)
+# Hook: HOOK="baris1|baris2" dan HOOK_ACC="baris merah/putih"; ONLY=A atau B; NAMA=nama fail
+ONLY = os.environ.get("ONLY")
+HOOK = os.environ["HOOK"].split("|") if os.environ.get("HOOK") else None
+HOOK_ACC = [os.environ["HOOK_ACC"]] if os.environ.get("HOOK_ACC") else None
 SHADES = [("LIGHT ME UP", "#E5C7AB"), ("WARM ME UP", "#CCA884")]
 
 def save(img, name): p = OV / name; img.save(p); return p
@@ -19,16 +26,17 @@ def save(img, name): p = OV / name; img.save(p); return p
 def star(d, cx, cy, r):
     pts = [(cx + (r if i % 2 == 0 else r * .45) * math.sin(i * math.pi / 5),
             cy - (r if i % 2 == 0 else r * .45) * math.cos(i * math.pi / 5)) for i in range(10)]
-    d.polygon(pts, fill=RED)
+    d.polygon(pts, fill=ACC, outline=ACC_ST)
 
 def top_png(name, main, accent, y=230):
     """Teks atas gaya video 3: hitam bergaris putih + baris merah bergaris putih."""
     img, sh = Image.new("RGBA", (W, H)), Image.new("RGBA", (W, H)); d, ds = ImageDraw.Draw(img), ImageDraw.Draw(sh)
-    for txt, f, col in [(t, F("Bold", 62), BLACK) for t in main] + [(t, F("Bold", 58), RED) for t in accent]:
+    for txt, f, col in [(t, F("Bold", 62), BLACK) for t in main] + [(t, F("Bold", 58), ACC) for t in accent]:
         st = txt.startswith("★"); txt = txt.lstrip("★ ")
         tw = d.textlength(txt, font=f) + (60 if st else 0); x = (W - tw) / 2 + (60 if st else 0)
         ds.text((x + 3, y + 4), txt, font=f, fill=GLOW, stroke_width=8, stroke_fill=GLOW)
-        d.text((x, y), txt, font=f, fill=col, stroke_width=5 if col == BLACK else 4, stroke_fill=WHITE)
+        main_line = f.size == 62
+        d.text((x, y), txt, font=f, fill=col, stroke_width=5 if main_line else 4, stroke_fill=WHITE if main_line else ACC_ST)
         if st: star(d, x - 34, y + 36, 24)
         y += f.size + 22
     return save(Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)), img), name)
@@ -39,9 +47,9 @@ def float_png(name, tag, title, sub):
     img, sh = Image.new("RGBA", (cw, ch)), Image.new("RGBA", (cw, ch)); d, ds = ImageDraw.Draw(img), ImageDraw.Draw(sh)
     fT, size = F("ExtraBold", 92), 92
     while d.textlength(title, font=fT) > cw - 40: size -= 4; fT = F("ExtraBold", size)
-    for txt, f, col, y in [(tag, F("ExtraBold", 42), RED, 80), (title, fT, BLACK, 190), (sub, F("Bold", 46), RED, 300)]:
+    for txt, f, col, y in [(tag, F("ExtraBold", 42), ACC, 80), (title, fT, BLACK, 190), (sub, F("Bold", 46), ACC, 300)]:
         ds.text((cw / 2 + 3, y + 5), txt, font=f, fill=GLOW, anchor="mm", stroke_width=9, stroke_fill=GLOW)
-        d.text((cw / 2, y), txt, font=f, fill=col, anchor="mm", stroke_width=5 if col == BLACK else 4, stroke_fill=WHITE)
+        d.text((cw / 2, y), txt, font=f, fill=col, anchor="mm", stroke_width=5 if y == 190 else 4, stroke_fill=WHITE if y == 190 else ACC_ST)
     return save(Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(7)), img), name)
 
 def brown_bg(w, h, cy=None):
@@ -149,42 +157,44 @@ MK = mask()
 CX = (W - 560) // 2  # kedudukan kad shade kecil
 
 # ================= VIDEO A: SHADE (14.9 s) =================
-A_top = [
-    (0.0, 3.4, ["Foundation cepat pecah", "& nampak kering?"], ["Save video ni untuk refer nanti!"]),
-    (3.4, 5.6, ["Kenalkan CHARMS Hydrating", "BB Cushion Foundation"], ["Ringan • Lembap • SPF30"]),
-    (5.6, 7.2, ["BB Cushion kita ada 2 shades", "★ Light Me Up", "★ Warm Me Up"], []),
-    (7.2, 9.3, ["This one shade Light Me Up", "Untuk skin tone:"], ["Cerah ke cerah sederhana/", "kuning langsat"]),
-    (9.3, 11.4, ["This one shade Warm Me Up", "Untuk skin tone:"], ["Kulit medium:", "tak cerah, tak gelap"]),
-    (11.4, 14.9, ["Dah tahu shade mana sesuai?"], ["Tekan beg kuning", "sebelum sold out!"]),
-]
-ov = [(top_png(f"a_top{i}.png", m, r), a, b, 0, 0, "") for i, (a, b, m, r) in enumerate(A_top)]
-ov += [(shade_card(0), 7.2, 9.3, CX, 1230, "naik"), (shade_card(1), 9.3, 11.4, CX, 1230, "naik")]
-ov += [(float_png("a_cta.png", "CHARMS", "Hydrating BB Cushion", "SPF30 • Halal • Dermatologist Tested"), 11.4, 14.9, 15, 1060, "kanan")]
-segs = [f"[0:v]scale={W}:{H},setsar=1,fps=30,trim=duration=11.4,format=yuv420p[sa]"] + v2_layout(1, 4.4, 3.5, 2, "sb")
-cuesA = [(a, b, "\n".join([x.lstrip("★ ") if False else x for x in m] + r)) for a, b, m, r in A_top[:3]]
-cuesA += [(7.2, 9.3, "This one shade Light Me Up\nUntuk skin tone:\nCerah ke cerah sederhana/ kuning langsat\n[SHADE 1/2: LIGHT ME UP]"),
-          (9.3, 11.4, "This one shade Warm Me Up\nUntuk skin tone:\nKulit medium: tak cerah, tak gelap\n[SHADE 2/2: WARM ME UP]"),
-          (11.4, 14.9, "Dah tahu shade mana sesuai?\nTekan beg kuning sebelum sold out! 🛒\nSPF30 • Halal • Dermatologist Tested")]
-render("DRAF_A_shade_15s", segs, ["sa", "sb"], 14.9, ov, cuesA, ["-loop", "1", "-t", "15", "-i", str(MK)])
+if ONLY in (None, "A"):
+  A_top = [
+      (0.0, 3.4, HOOK or ["Foundation cepat pecah", "& nampak kering?"], HOOK_ACC or ["Save video ni untuk refer nanti!"]),
+      (3.4, 5.6, ["Kenalkan CHARMS Hydrating", "BB Cushion Foundation"], ["Ringan • Lembap • SPF30"]),
+      (5.6, 7.2, ["BB Cushion kita ada 2 shades", "★ Light Me Up", "★ Warm Me Up"], []),
+      (7.2, 9.3, ["This one shade Light Me Up", "Untuk skin tone:"], ["Cerah ke cerah sederhana/", "kuning langsat"]),
+      (9.3, 11.4, ["This one shade Warm Me Up", "Untuk skin tone:"], ["Kulit medium:", "tak cerah, tak gelap"]),
+      (11.4, 14.9, ["Dah tahu shade mana sesuai?"], ["Tekan beg kuning", "sebelum sold out!"]),
+  ]
+  ov = [(top_png(f"a_top{i}.png", m, r), a, b, 0, 0, "") for i, (a, b, m, r) in enumerate(A_top)]
+  ov += [(shade_card(0), 7.2, 9.3, CX, 1230, "naik"), (shade_card(1), 9.3, 11.4, CX, 1230, "naik")]
+  ov += [(float_png("a_cta.png", "CHARMS", "Hydrating BB Cushion", "SPF30 • Halal • Dermatologist Tested"), 11.4, 14.9, 15, 1060, "kanan")]
+  segs = [f"[0:v]scale={W}:{H},setsar=1,fps=30,trim=duration=11.4,format=yuv420p[sa]"] + v2_layout(1, 4.4, 3.5, 2, "sb")
+  cuesA = [(a, b, "\n".join([x.lstrip("★ ") if False else x for x in m] + r)) for a, b, m, r in A_top[:3]]
+  cuesA += [(7.2, 9.3, "This one shade Light Me Up\nUntuk skin tone:\nCerah ke cerah sederhana/ kuning langsat\n[SHADE 1/2: LIGHT ME UP]"),
+            (9.3, 11.4, "This one shade Warm Me Up\nUntuk skin tone:\nKulit medium: tak cerah, tak gelap\n[SHADE 2/2: WARM ME UP]"),
+            (11.4, 14.9, "Dah tahu shade mana sesuai?\nTekan beg kuning sebelum sold out! 🛒\nSPF30 • Halal • Dermatologist Tested")]
+  render(os.environ.get("NAMA", "DRAF_A_shade_15s"), segs, ["sa", "sb"], 14.9, ov, cuesA, ["-loop", "1", "-t", "15", "-i", str(MK)])
 
 # ================= VIDEO B: BAHAN-BAHAN (15 s) =================
-B_top = [
-    (0.0, 4.0, ["Apa sebenarnya ada dalam", "BB Cushion ni?"], ["Jom tengok bahan-bahannya"]),
-    (4.0, 10.0, ["3 bahan utama dalam", "Hydrating BB Cushion"], []),
-    (10.0, 12.0, ["Tekstur ringan,", "mudah diratakan"], ["Liputan boleh dibina"]),
-]
-B_ing = [(4.0, 6.0, "BAHAN 1/3", "8X Hyaluronic Acids", "Bantu kulit terasa lembap & selesa"),
-         (6.0, 8.0, "BAHAN 2/3", "Niacinamide", "Bantu kulit nampak lebih sekata"),
-         (8.0, 10.0, "BAHAN 3/3", "D-Panthenol", "Pro-Vitamin B5, bantu kulit rasa lembut"),
-         (10.0, 12.0, "CHARMS", "Hydrating BB Cushion", "SPF30 • Halal • Dermatologist Tested")]
-ov = [(top_png(f"b_top{i}.png", m, r), a, b, 0, 0, "") for i, (a, b, m, r) in enumerate(B_top)]
-ov += [(float_png(f"b_ing{i}.png", t, n, s), a, b, 15, 1060, "kanan") for i, (a, b, t, n, s) in enumerate(B_ing)]
-SL = summary_slide()
-segs = [f"[0:v]scale={W}:{H},setsar=1,fps=30,trim=duration=4.0,format=yuv420p[sa]"] + v2_layout(1, 0, 8.0, 2, "sb") + \
-       [f"[3:v]scale=1188:2112,zoompan=z='1+0.05*on/90':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s={W}x{H}:fps=30,setsar=1,fade=in:st=0:d=0.3,format=yuv420p[sc]"]
-cuesB = [(a, b, "\n".join(m + r)) for a, b, m, r in B_top[:1]]
-cuesB += [(a, b, f"{t}: {n}\n{s}") for a, b, t, n, s in B_ing[:3]]
-cuesB += [(10.0, 12.0, "Tekstur ringan, mudah diratakan\nLiputan boleh dibina\nSPF30 • Halal • Dermatologist Tested"),
-          (12.0, 15.0, "BAHAN UTAMA, SATU CUSHION\n1. 8X Hyaluronic Acids\n2. Niacinamide\n3. D-Panthenol\nTekan beg kuning 🛒")]
-render("DRAF_B_bahan_15s", segs, ["sa", "sb", "sc"], 15.0, ov, cuesB,
-       ["-loop", "1", "-t", "15", "-i", str(MK), "-loop", "1", "-framerate", "30", "-t", "3", "-i", str(SL)])
+if ONLY in (None, "B"):
+  B_top = [
+      (0.0, 4.0, HOOK or ["Apa sebenarnya ada dalam", "BB Cushion ni?"], HOOK_ACC or ["Jom tengok bahan-bahannya"]),
+      (4.0, 10.0, ["3 bahan utama dalam", "Hydrating BB Cushion"], []),
+      (10.0, 12.0, ["Tekstur ringan,", "mudah diratakan"], ["Liputan boleh dibina"]),
+  ]
+  B_ing = [(4.0, 6.0, "BAHAN 1/3", "8X Hyaluronic Acids", "Bantu kulit terasa lembap & selesa"),
+           (6.0, 8.0, "BAHAN 2/3", "Niacinamide", "Bantu kulit nampak lebih sekata"),
+           (8.0, 10.0, "BAHAN 3/3", "D-Panthenol", "Pro-Vitamin B5, bantu kulit rasa lembut"),
+           (10.0, 12.0, "CHARMS", "Hydrating BB Cushion", "SPF30 • Halal • Dermatologist Tested")]
+  ov = [(top_png(f"b_top{i}.png", m, r), a, b, 0, 0, "") for i, (a, b, m, r) in enumerate(B_top)]
+  ov += [(float_png(f"b_ing{i}.png", t, n, s), a, b, 15, 1060, "kanan") for i, (a, b, t, n, s) in enumerate(B_ing)]
+  SL = summary_slide()
+  segs = [f"[0:v]scale={W}:{H},setsar=1,fps=30,trim=duration=4.0,format=yuv420p[sa]"] + v2_layout(1, 0, 8.0, 2, "sb") + \
+         [f"[3:v]scale=1188:2112,zoompan=z='1+0.05*on/90':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s={W}x{H}:fps=30,setsar=1,fade=in:st=0:d=0.3,format=yuv420p[sc]"]
+  cuesB = [(a, b, "\n".join(m + r)) for a, b, m, r in B_top[:1]]
+  cuesB += [(a, b, f"{t}: {n}\n{s}") for a, b, t, n, s in B_ing[:3]]
+  cuesB += [(10.0, 12.0, "Tekstur ringan, mudah diratakan\nLiputan boleh dibina\nSPF30 • Halal • Dermatologist Tested"),
+            (12.0, 15.0, "BAHAN UTAMA, SATU CUSHION\n1. 8X Hyaluronic Acids\n2. Niacinamide\n3. D-Panthenol\nTekan beg kuning 🛒")]
+  render(os.environ.get("NAMA", "DRAF_B_bahan_15s"), segs, ["sa", "sb", "sc"], 15.0, ov, cuesB,
+         ["-loop", "1", "-t", "15", "-i", str(MK), "-loop", "1", "-framerate", "30", "-t", "3", "-i", str(SL)])
