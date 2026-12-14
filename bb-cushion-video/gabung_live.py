@@ -23,6 +23,10 @@ scenes = [
     (T[2], TOT, txt_png("g5.png", [("Selagi stok masih ada", "main"), ("CEPAT GRAB!", "big"), ("Jumpa dalam LIVE malam ni", "acc")], y0=1380),
      ["Selagi stok masih ada", "CEPAT GRAB!", "Jumpa dalam LIVE malam ni"]),
 ]
+# Tiada teks/VTT atas footage kereta (permintaan Kak Sally)
+import os as _os
+if _os.environ.get("TEKS_KERETA") != "1":
+    scenes = [sc for sc in scenes if not (sc[0] >= T[1] and sc[1] <= T[2])]
 inputs, fc, lab = [], [], []
 for k, (s, st, d) in enumerate(segs):
     if s == IMG:
