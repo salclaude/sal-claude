@@ -16,6 +16,8 @@ import os
 # ---- Warna: WARNA=hitam-gold -> tulisan hitam + aksen emas; lalai: putih + merah (gaya video 3) ----
 if os.environ.get("WARNA") == "hitam-gold":
     PRI, PRI_ST, ACC, ACC_ST, GLOW, STAR = "#111111", WHITE, "#9E7320", WHITE, (255, 255, 255, 235), "#D4A84B"
+elif os.environ.get("WARNA") == "hitam-putih":
+    PRI, PRI_ST, ACC, ACC_ST, GLOW, STAR = "#111111", WHITE, WHITE, "#111111", (255, 255, 255, 235), WHITE
 else:
     PRI, PRI_ST, ACC, ACC_ST, GLOW, STAR = WHITE, None, RED, WHITE, (0, 0, 0, 200), "#FFC83D"
 # ---- 6 hook (babak 0-3.4 s), pilih dengan HOOK=1..6 ----
