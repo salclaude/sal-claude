@@ -90,12 +90,16 @@ inputs = ["-i", str(V1), "-i", str(V2)]
 inputs += ["-loop", "1", "-t", "19.4", "-i", str(base)]
 for p, _, _ in tops + cards: inputs += ["-loop", "1", "-t", "19.4", "-i", str(p)]
 fc = [f"[0:v]scale={W}:{H},setsar=1,fps=30,format=yuv420p[a]",
-      f"[1:v]scale={W}:{H}:flags=lanczos,setsar=1,fps=30,format=yuv420p[b]",
+      # Video 2: buang tulisan 'NEW ARRIVALS 3 March' -> ambil bahagian atas bersih (y<445),
+      # bahagian bawah diisi pantulan kabur footage yang sama (tiada tulisan langsung)
+      f"[1:v]fps=30,tpad=stop_mode=clone:stop_duration=0.5,trim=duration=8.0,crop=480:445:0:0,scale={W}:1000:flags=lanczos,setsar=1,split[b1][b2]",
+      f"[b2]vflip,crop={W}:{H - 1000}:0:0,boxblur=28:2,eq=brightness=0.03[b3]",
+      "[b1][b3]vstack,format=yuv420p[b]",
       "[0:a]aresample=44100,aformat=channel_layouts=stereo[aa]",
       "[1:a]aresample=44100,aformat=channel_layouts=stereo,volume=2.2[ba]",
       "[a][aa][b][ba]concat=n=2:v=1:a=1[v0][aout]"]
 last = "v0"
-BX, BY = (W - CW - 40) // 2, 1010
+BX, BY = (W - CW - 40) // 2, 1060
 fc.append(f"[{last}][2:v]overlay={BX}:{BY}:enable='gte(t,{D1})'[vb]"); last = "vb"
 for k, (p, a, b) in enumerate(tops):
     n = 3 + k

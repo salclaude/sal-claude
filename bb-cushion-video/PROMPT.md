@@ -16,7 +16,7 @@
 | 15.4–17.4 | Video 2 | (sama) | BAHAN 3/3 · D-Panthenol |
 | 17.4–19.4 | Video 2: swatch jari | Dah tahu shade mana sesuai? / *Tekan beg kuning sebelum sold out!* | CHARMS · SPF30 • Halal • Dermatologist Tested |
 
-Kad slide bahan menutup teks lama "NEW ARRIVALS 3 March" dalam video 2.
+Tulisan asal video 2 ("NEW ARRIVALS 3 March") dibuang: hanya bahagian atas footage yang bersih digunakan, bahagian bawah diisi pantulan kabur footage yang sama.
 
 ## Caption TikTok
 
