@@ -64,10 +64,17 @@ scenes = [
      ["Follow & tekan loceng", "supaya tak terlepas", "Jumpa dalam LIVE!"]),
 ]
 
+# Slide penutup gambar (pilihan): IMG=<gambar>, IMG_DUR=2.5
+IMG = os.environ.get("IMG"); ID = float(os.environ.get("IMG_DUR", "2.5"))
+if IMG:
+    endp = txt_png("end.png", [("Selagi stok masih ada", "main"), ("CEPAT GRAB!", "big"), ("Jumpa dalam LIVE malam ni", "acc")], y0=1380)
+    scenes.append((DUR, DUR + ID, endp, ["Selagi stok masih ada", "CEPAT GRAB!", "Jumpa dalam LIVE malam ni"]))
+TOT = DUR + (ID if IMG else 0)
+
 fc = [f"[0:v]trim=0:{DUR},setpts=PTS-STARTPTS,scale={W}:{H}:flags=lanczos,setsar=1,fps=30[v0]"]
 inputs = ["-i", str(SRC)]; last = "v0"
 i = 0
-for a, b, ps, _ in scenes:
+for a, b, ps, _ in (scenes[:-1] if IMG else scenes):
     for j, p in enumerate(ps if isinstance(ps, list) else [ps]):
         i += 1; st = a + 0.35 * j
         inputs += ["-loop", "1", "-t", str(DUR), "-i", str(p)]
@@ -75,10 +82,17 @@ for a, b, ps, _ in scenes:
         # pil masuk dari kanan
         xe = f"'if(lt(t,{st}+0.3),(1-(t-{st})/0.3)*{W},0)'" if j else "0"
         fc.append(f"[{last}][o{i}]overlay=x={xe}:y=0:enable='between(t,{st},{b})'[v{i}]"); last = f"v{i}"
+if IMG:
+    n = i + 1; inputs += ["-loop", "1", "-framerate", "30", "-t", str(ID), "-i", IMG]
+    fc.append(f"[{n}:v]scale={W*2}:{H*2},zoompan=z='1+0.06*on/{int(ID*30)}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s={W}x{H}:fps=30,setsar=1,trim=duration={ID}[im]")
+    fc.append(f"[{last}][im]concat=n=2:v=1:a=0[cat]"); last = "cat"
+    n += 1; inputs += ["-loop", "1", "-t", str(TOT), "-i", str(endp)]
+    fc.append(f"[{n}:v]format=rgba,fade=in:st={DUR+0.2}:d=0.3:alpha=1[oe]")
+    fc.append(f"[{last}][oe]overlay=0:0:enable='gte(t,{DUR})'[ve]"); last = "ve"
 fc.append(f"[{last}]format=yuv420p[out]")
 mp4 = OUT / f"{NAME}.mp4"
 subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[out]", "-an",
-                "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-t", str(DUR), "-movflags", "+faststart", str(mp4)], check=True)
+                "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-t", str(TOT), "-movflags", "+faststart", str(mp4)], check=True)
 ts = lambda s: f"00:00:{s:06.3f}"
 vtt = "WEBVTT\n\n" + "\n".join(f"{i}\n{ts(a)} --> {ts(b)}\n" + "\n".join(l) + "\n" for i, (a, b, _, l) in enumerate(scenes, 1))
 (OUT / f"{NAME}.vtt").write_text(vtt, encoding="utf-8")
