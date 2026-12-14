@@ -5,6 +5,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 V1, V2, OUT, FONTS = map(Path, sys.argv[1:5])
+FLOAT = len(sys.argv) > 5 and sys.argv[5] == "terapung"  # teks bahan terapung, tanpa kad putih
 OUT.mkdir(parents=True, exist_ok=True)
 OV = OUT / "overlay"; OV.mkdir(exist_ok=True)
 W, H = 1080, 1920
@@ -56,12 +57,34 @@ def top_png(i, white, red):
 CW, CH = 1010, 480
 def base_png():
     img = Image.new("RGBA", (CW + 40, CH + 40)); sh = Image.new("RGBA", img.size)
+    if FLOAT: p = OV / "card_base.png"; img.save(p); return p  # lutsinar: tiada kad
     ImageDraw.Draw(sh).rounded_rectangle((26, 30, CW + 20, CH + 24), 46, fill=(60, 30, 30, 110))
     img = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)), img)
     ImageDraw.Draw(img).rounded_rectangle((20, 20, CW + 20, CH + 20), 44, fill=(255, 247, 249, 250), outline=PINK, width=6)
     p = OV / "card_base.png"; img.save(p); return p
 
+def float_png(i, tag, title, sub):
+    cw = CW
+    img = Image.new("RGBA", (cw + 40, CH + 40)); sh = Image.new("RGBA", img.size)
+    d, ds = ImageDraw.Draw(img), ImageDraw.Draw(sh); cx = (cw + 40) / 2
+    ft, fT, fs = ImageFont.truetype(XBOLD, 42), ImageFont.truetype(XBOLD, 92), ImageFont.truetype(BOLD, 46)
+    size = 92
+    while d.textlength(title, font=fT) > cw - 40: size -= 4; fT = ImageFont.truetype(XBOLD, size)
+    lines, cur = [], ""
+    for w in sub.split():
+        if d.textlength((cur + " " + w).strip(), font=fs) > cw - 20: lines.append(cur); cur = w
+        else: cur = (cur + " " + w).strip()
+    lines.append(cur)
+    items = [(tag, ft, WHITE, 4, RED, 80), (title, fT, WHITE, 0, None, 190)] + \
+            [(ln, fs, RED, 4, WHITE, 300 + k * 68) for k, ln in enumerate(lines)]
+    for txt, f, col, st, scol, y in items:
+        ds.text((cx + 3, y + 5), txt, font=f, fill=(0, 0, 0, 210), anchor="mm", stroke_width=st + 4, stroke_fill=(0, 0, 0, 210))
+        d.text((cx, y), txt, font=f, fill=col, anchor="mm", stroke_width=st, stroke_fill=scol)
+    out = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(7)), img)
+    p = OV / f"card{i}.png"; out.save(p); return p
+
 def card_png(i, tag, title, sub):
+    if FLOAT: return float_png(i, tag, title, sub)
     cw, ch = CW, CH
     img = Image.new("RGBA", (cw + 40, ch + 40)); d = ImageDraw.Draw(img)
     cx = (cw + 40) / 2
@@ -81,6 +104,11 @@ def card_png(i, tag, title, sub):
     for k, ln in enumerate(lines): d.text((cx, 365 + k * 54), ln, font=fs, fill=BROWN, anchor="mm")
     p = OV / f"card{i}.png"; img.save(p); return p
 
+def mask_png():
+    m = Image.new("L", (W, 1000), 255); d = ImageDraw.Draw(m)
+    for y in range(860, 1000): d.line((0, y, W, y), fill=int(255 * (1000 - y) / 140))
+    p = OV / "mask.png"; m.save(p); return p
+
 tops = [(top_png(i, w, r), a, b) for i, (a, b, w, r) in enumerate(TOP)]
 base = base_png()
 cards = [(card_png(i, *s[2:]), s[0], s[1]) for i, s in enumerate(SLIDES)]
@@ -89,12 +117,15 @@ cards = [(card_png(i, *s[2:]), s[0], s[1]) for i, s in enumerate(SLIDES)]
 inputs = ["-i", str(V1), "-i", str(V2)]
 inputs += ["-loop", "1", "-t", "19.4", "-i", str(base)]
 for p, _, _ in tops + cards: inputs += ["-loop", "1", "-t", "19.4", "-i", str(p)]
+inputs += ["-loop", "1", "-t", "19.4", "-i", str(mask_png())]
+MASK = 3 + len(tops) + len(cards)  # indeks input topeng gradient
 fc = [f"[0:v]scale={W}:{H},setsar=1,fps=30,format=yuv420p[a]",
       # Video 2: buang tulisan 'NEW ARRIVALS 3 March' -> ambil bahagian atas bersih (y<445),
       # bahagian bawah diisi pantulan kabur footage yang sama (tiada tulisan langsung)
       f"[1:v]fps=30,tpad=stop_mode=clone:stop_duration=0.5,trim=duration=8.0,crop=480:445:0:0,scale={W}:1000:flags=lanczos,setsar=1,split[b1][b2]",
-      f"[b2]vflip,crop={W}:{H - 1000}:0:0,boxblur=28:2,eq=brightness=0.03[b3]",
-      "[b1][b3]vstack,format=yuv420p[b]",
+      f"[b2]split[b4][b5];[b5]vflip,crop={W}:{H - 1000}:0:0[b6];[b4][b6]vstack,boxblur=28:2,eq=brightness=0.03[bg]",
+      f"[{MASK}:v]format=gray[mk];[b1][mk]alphamerge[b7]",
+      "[bg][b7]overlay=0:0:shortest=1,format=yuv420p[b]",
       "[0:a]aresample=44100,aformat=channel_layouts=stereo[aa]",
       "[1:a]aresample=44100,aformat=channel_layouts=stereo,volume=2.2[ba]",
       "[a][aa][b][ba]concat=n=2:v=1:a=1[v0][aout]"]
@@ -111,7 +142,7 @@ for k, (p, a, b) in enumerate(cards):
     xexpr = f"if(lt(t-{a},0.3),{BX}+90*(1-(t-{a})/0.3),{BX})"  # slide masuk dari kanan dalam kad
     fc.append(f"[{last}][s{k}]overlay=x='{xexpr}':y={BY}:enable='between(t,{a},{b - 0.001})'[c{k}]"); last = f"c{k}"
 fc.append(f"[{last}]format=yuv420p[vout]")
-final = OUT / "CHARMS_BB_Cushion_gabung.mp4"
+final = OUT / ("CHARMS_BB_Cushion_terapung.mp4" if FLOAT else "CHARMS_BB_Cushion_gabung.mp4")
 subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]",
                 "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "160k",
                 "-movflags", "+faststart", "-shortest", str(final)], check=True)
