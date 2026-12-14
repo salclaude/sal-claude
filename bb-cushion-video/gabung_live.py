@@ -8,9 +8,11 @@ src = Path(__file__).with_name("live.py").read_text(encoding="utf-8").split("wak
 sys.argv = ["live.py", EV, OUTD, FONTD]; os_env = __import__("os").environ; os_env["Y0"] = "90"
 exec(src)
 
-segs = [  # (sumber, mula dalam sumber, tempoh)
-    (EV, 0.0, 5.6), (CAR, 4.0, 5.0), (IMG, 0, 2.6)]
+import os as _o
+KERETA = _o.environ.get("KERETA") == "1"  # lalai: tanpa footage kereta
+segs = [(EV, 0.0, 5.6)] + ([(CAR, 4.0, 5.0)] if KERETA else []) + [(IMG, 0, 2.6)]
 T = [0.0]; [T.append(T[-1] + d) for _, _, d in segs]; TOT = T[-1]
+if not KERETA: T.insert(1, T[1])  # T[1]=T[2]: tiada bahagian kereta
 scenes = [
     (0.0, 2.8, txt_png("g1.png", [("JOM MASUK LIVE", "big"), ("MALAM NI!", "big"), ("Kak Sally tunggu anda", "acc")], y0=90, badge=True),
      ["[LIVE]", "JOM MASUK LIVE", "MALAM NI!", "Kak Sally tunggu anda"]),
@@ -26,7 +28,7 @@ scenes = [
 # Tiada teks/VTT atas footage kereta (permintaan Kak Sally)
 import os as _os
 if _os.environ.get("TEKS_KERETA") != "1":
-    scenes = [sc for sc in scenes if not (sc[0] >= T[1] and sc[1] <= T[2])]
+    scenes = [sc for k, sc in enumerate(scenes) if k not in (2, 3)]
 inputs, fc, lab = [], [], []
 for k, (s, st, d) in enumerate(segs):
     if s == IMG:
