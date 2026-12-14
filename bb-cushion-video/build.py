@@ -37,8 +37,11 @@ HOOK = int(os.environ.get("HOOK", "1"))
 # (mula, tamat, [baris putih], [baris merah])
 TOP = [
     (0.0, 3.4, *HOOKS[HOOK]),
-    (3.4, 7.2, ["Kenalkan CHARMS Hydrating", "BB Cushion Foundation"], ["Ringan • Lembap • SPF30"]),
-    (7.2, D1, ["BB Cushion kita ada 2 shades", "★ Light Me Up", "★ Warm Me Up"], ["Pilih ikut tona kulit anda"]),
+    (3.4, 5.6, ["Kenalkan CHARMS Hydrating", "BB Cushion Foundation"], ["Ringan • Lembap • SPF30"]),
+    # Babak shade ikut video rujukan (video 3)
+    (5.6, 7.2, ["BB Cushion kita ada 2 shades", "★ Light Me Up", "★ Warm Me Up"], []),
+    (7.2, 9.3, ["This one shade Light Me Up", "Untuk skin tone:"], ["Cerah ke cerah sederhana/", "kuning langsat"]),
+    (9.3, D1, ["This one shade Warm Me Up", "Untuk skin tone:"], ["Medium/ natural tone/", "sawo matang"]),
     (D1, D1 + 6.0, ["Apa bahan dalam", "BB Cushion ni?"], ["Jom tengok satu-satu \U0001F447"]),
     (D1 + 6.0, D1 + 8.0, ["Dah tahu shade mana sesuai?"], ["Tekan beg kuning", "sebelum sold out! \U0001F6D2"]),
 ]
@@ -173,9 +176,9 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".j
 # ---- VTT ----
 def ts(s): return f"{int(s // 3600):02d}:{int(s % 3600 // 60):02d}:{s % 60:06.3f}"
 cues = []
-for a, b, w, r in TOP[:3]: cues.append((a, b, "\n".join(w + r)))
+for a, b, w, r in TOP[:5]: cues.append((a, b, "\n".join(w + r)))
 for a, b, tag, title, sub in SLIDES[:3]: cues.append((a, b, f"{tag}: {title}\n{sub}"))
-a, b, w, r = TOP[4]; cues.append((a, b, "\n".join(w + r) + "\nSPF30 • Halal • Dermatologist Tested"))
+a, b, w, r = TOP[6]; cues.append((a, b, "\n".join(w + r) + "\nSPF30 • Halal • Dermatologist Tested"))
 vtt = "WEBVTT\n\n" + "\n\n".join(f"{i + 1}\n{ts(a)} --> {ts(b)}\n{t}" for i, (a, b, t) in enumerate(cues)) + "\n"
 (OUT / (NAME + ".vtt")).write_text(vtt, encoding="utf-8")
 print(final)

@@ -9,8 +9,10 @@
 | Masa | Visual | Teks atas (putih / merah) | Slide bahan |
 |---|---|---|---|
 | 0.0–3.4 | Video 1: pegang cushion & kotak | Foundation cepat pecah & nampak kering? / *Save video ni untuk refer nanti!* | — |
-| 3.4–7.2 | Video 1 | Kenalkan CHARMS Hydrating BB Cushion Foundation / *Ringan • Lembap • SPF30* | — |
-| 7.2–11.4 | Video 1 | BB Cushion kita ada 2 shades ★ Light Me Up ★ Warm Me Up / *Pilih ikut tona kulit anda* | — |
+| 3.4–5.6 | Video 1 | Kenalkan CHARMS Hydrating BB Cushion Foundation / *Ringan • Lembap • SPF30* | — |
+| 5.6–7.2 | Video 1 | BB Cushion kita ada 2 shades ★ Light Me Up ★ Warm Me Up | — |
+| 7.2–9.3 | Video 1 | This one shade Light Me Up / Untuk skin tone: / *Cerah ke cerah sederhana/ kuning langsat* | — |
+| 9.3–11.4 | Video 1 | This one shade Warm Me Up / Untuk skin tone: / *Medium/ natural tone/ sawo matang* | — |
 | 11.4–13.4 | Video 2: buka cushion | Apa bahan dalam BB Cushion ni? / *Jom tengok satu-satu* | BAHAN 1/3 · 8X Hyaluronic Acids |
 | 13.4–15.4 | Video 2 | (sama) | BAHAN 2/3 · Niacinamide |
 | 15.4–17.4 | Video 2 | (sama) | BAHAN 3/3 · D-Panthenol |
