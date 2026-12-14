@@ -69,3 +69,32 @@ Dah tahu shade mana sesuai? Komen shade anda di bawah 👇
 Tekan beg kuning sebelum sold out 🛒
 
 #charmscosmeticskincare #charmslover #charmshalaljakim #hydratingbbcushion #shadecushion #lightmeup #warmmeup
+
+---
+
+# Versi akhir 15 saat (2 video berasingan) — `output/final/`
+
+## Video A — Shade (`CHARMS_BB_Cushion_A_shade_15s.mp4`)
+
+LIGHT ME UP ATAU WARM ME UP? PILIH IKUT KULIT 🤍🤎
+Hydrating BB Cushion CHARMS ada 2 shades:
+✨ Light Me Up: kulit cerah, cerah sederhana & kuning langsat
+✨ Warm Me Up: kulit medium, tak cerah, tak gelap
+Ringan, lembap dan ada SPF30. Komen shade anda di bawah 👇
+Tekan beg kuning sebelum sold out 🛒
+
+#charmscosmeticskincare #charmslover #charmshalaljakim #hydratingbbcushion #shadecushion #lightmeup #warmmeup
+
+---
+
+## Video B — Bahan-bahan (`CHARMS_BB_Cushion_B_bahan_15s.mp4`)
+
+APA SEBENARNYA ADA DALAM BB CUSHION NI? 💧
+3 bahan utama dalam satu cushion:
+1️⃣ 8X Hyaluronic Acids: bantu kulit terasa lembap & selesa
+2️⃣ Niacinamide: bantu kulit nampak lebih sekata
+3️⃣ D-Panthenol (Pro-Vitamin B5): bantu kulit rasa lembut
+Solek sambil jaga kelembapan kulit. SPF30 • Halal • Dermatologist Tested
+Tekan beg kuning 🛒
+
+#charmscosmeticskincare #charmslover #charmshalaljakim #hydratingbbcushion #hyaluronicacid #skincareingredients
