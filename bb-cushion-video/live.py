@@ -1,0 +1,55 @@
+"""Video ajak masuk LIVE (~12 s, senyap, tulisan hitam + merah, teks di atas).
+Guna: python3 live.py <footage> <folder_output> <folder_font> [nama]
+Masa LIVE pilihan: LIVE_MASA="9 MALAM" (kosong = tiada masa)."""
+import os, subprocess, sys
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+SRC, OUT, FONTS = map(Path, sys.argv[1:4]); NAME = sys.argv[4] if len(sys.argv) > 4 else "CHARMS_ajak_LIVE"
+OV = OUT / "overlay_live"; OV.mkdir(parents=True, exist_ok=True)
+W, H, DUR = 1080, 1920, 12.0
+F = lambda n, s: ImageFont.truetype(str(FONTS / f"Poppins-{n}.ttf"), s)
+BLACK, WHITE, RED = "#111111", "#FFFFFF", "#E8263C"; GLOW = (255, 255, 255, 235)
+MASA = os.environ.get("LIVE_MASA", "").strip()
+
+def txt_png(name, lines, y0=150, badge=False):
+    img, sh = Image.new("RGBA", (W, H)), Image.new("RGBA", (W, H)); d, ds = ImageDraw.Draw(img), ImageDraw.Draw(sh)
+    y = y0
+    if badge:  # lencana LIVE merah berdenyut (titik putih)
+        f = F("ExtraBold", 64); tw = d.textlength("LIVE", font=f); bw, bh = tw + 150, 110; x = (W - bw) / 2
+        d.rounded_rectangle((x, y, x + bw, y + bh), 28, fill=RED, outline=WHITE, width=6)
+        d.ellipse((x + 40, y + bh / 2 - 20, x + 80, y + bh / 2 + 20), fill=WHITE)
+        d.text((x + 105, y + bh / 2), "LIVE", font=f, fill=WHITE, anchor="lm"); y += bh + 40
+    for t, kind in lines:
+        f = F("ExtraBold", 84) if kind == "big" else F("Bold", 62) if kind == "main" else F("Bold", 56)
+        col, st, sw = (BLACK, WHITE, 6) if kind in ("big", "main") else (RED, WHITE, 4)
+        while d.textlength(t, font=f) > W - 80: f = F(f.path.split("-")[-1][:-4], f.size - 4)
+        ds.text((W / 2 + 3, y + 4), t, font=f, fill=GLOW, anchor="mt", stroke_width=9, stroke_fill=GLOW)
+        d.text((W / 2, y), t, font=f, fill=col, anchor="mt", stroke_width=sw, stroke_fill=st)
+        y += f.size + 24
+    p = OV / name; Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)), img).save(p); return p
+
+waktu = f"MALAM NI, {MASA}!" if MASA else "MALAM NI!"
+scenes = [
+    (0.0, 4.0, txt_png("s1.png", [("JOM MASUK LIVE", "big"), (waktu, "big"), ("Kak Sally tunggu anda 🤍".replace(" 🤍", ""), "acc")], badge=True),
+     ["[LIVE]", "JOM MASUK LIVE", waktu, "Kak Sally tunggu anda"]),
+    (4.0, 8.0, txt_png("s2.png", [("Kita borak pasal kulit", "main"), ("& BB Cushion CHARMS", "main"), ("Tanya apa je, Kak Sally jawab", "acc")]),
+     ["Kita borak pasal kulit", "& BB Cushion CHARMS", "Tanya apa je, Kak Sally jawab"]),
+    (8.0, 12.0, txt_png("s3.png", [("Follow & tekan loceng", "main"), ("supaya tak terlepas", "main"), ("Jumpa dalam LIVE!", "acc")], badge=True),
+     ["Follow & tekan loceng", "supaya tak terlepas", "Jumpa dalam LIVE!"]),
+]
+
+fc = [f"[0:v]trim=0:{DUR},setpts=PTS-STARTPTS,scale={W}:{H}:flags=lanczos,setsar=1,fps=30[v0]"]
+inputs = ["-i", str(SRC)]; last = "v0"
+for i, (a, b, p, _) in enumerate(scenes, 1):
+    inputs += ["-loop", "1", "-t", str(DUR), "-i", str(p)]
+    fc.append(f"[{i}:v]format=rgba,fade=in:st={a}:d=0.3:alpha=1,fade=out:st={b-0.25}:d=0.25:alpha=1[o{i}]")
+    fc.append(f"[{last}][o{i}]overlay=0:0:enable='between(t,{a},{b})'[v{i}]"); last = f"v{i}"
+fc.append(f"[{last}]format=yuv420p[out]")
+mp4 = OUT / f"{NAME}.mp4"
+subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[out]", "-an",
+                "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-t", str(DUR), "-movflags", "+faststart", str(mp4)], check=True)
+ts = lambda s: f"00:00:{s:06.3f}"
+vtt = "WEBVTT\n\n" + "\n".join(f"{i}\n{ts(a)} --> {ts(b)}\n" + "\n".join(l) + "\n" for i, (a, b, _, l) in enumerate(scenes, 1))
+(OUT / f"{NAME}.vtt").write_text(vtt, encoding="utf-8")
+print(mp4)
