@@ -12,11 +12,27 @@ W, H = 1080, 1920
 BOLD = str(FONTS / "Poppins-Bold.ttf"); XBOLD = str(FONTS / "Poppins-ExtraBold.ttf")
 RED, WHITE, BROWN, PINK, GOLD = "#E8263C", "#FFFFFF", "#4A2E2A", "#F4B6C8", "#B8924A"
 D1 = 11.4  # tempoh video 1; video 2 = 8.0 s
+import os
+# ---- Warna: WARNA=hitam-gold -> tulisan hitam + aksen emas; lalai: putih + merah (gaya video 3) ----
+if os.environ.get("WARNA") == "hitam-gold":
+    PRI, PRI_ST, ACC, ACC_ST, GLOW, STAR = "#111111", WHITE, "#9E7320", WHITE, (255, 255, 255, 235), "#D4A84B"
+else:
+    PRI, PRI_ST, ACC, ACC_ST, GLOW, STAR = WHITE, None, RED, WHITE, (0, 0, 0, 200), "#FFC83D"
+# ---- 6 hook (babak 0-3.4 s), pilih dengan HOOK=1..6 ----
+HOOKS = {
+    1: (["Foundation cepat pecah", "& nampak kering? \u2753"], ["Save video ni untuk refer nanti!"]),
+    2: (["Umur 30-an, makeup makin", "susah nampak smooth?"], ["Mungkin kulit perlukan hidrasi"]),
+    3: (["Siap solek pagi", "dalam masa singkat?"], ["Satu cushion je cukup"]),
+    4: (["Apa beza BB Cushion dengan", "foundation biasa?"], ["Jom kenal satu-satu"]),
+    5: (["BB Cushion dengan", "8X Hyaluronic Acids?"], ["Save video ni untuk refer nanti!"]),
+    6: (["Light Me Up atau", "Warm Me Up?"], ["Shade mana sesuai untuk anda?"]),
+}
+HOOK = int(os.environ.get("HOOK", "1"))
 
 # ---- Babak teks atas (gaya video 3: putih tebal + baris merah) ----
 # (mula, tamat, [baris putih], [baris merah])
 TOP = [
-    (0.0, 3.4, ["Foundation cepat pecah", "& nampak kering? ❓"], ["Save video ni untuk refer nanti!"]),
+    (0.0, 3.4, *HOOKS[HOOK]),
     (3.4, 7.2, ["Kenalkan CHARMS Hydrating", "BB Cushion Foundation"], ["Ringan • Lembap • SPF30"]),
     (7.2, D1, ["BB Cushion kita ada 2 shades", "★ Light Me Up", "★ Warm Me Up"], ["Pilih ikut tona kulit anda"]),
     (D1, D1 + 6.0, ["Apa bahan dalam", "BB Cushion ni?"], ["Jom tengok satu-satu \U0001F447"]),
@@ -43,13 +59,14 @@ def top_png(i, white, red):
     img = Image.new("RGBA", (W, H)); shadow = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img); ds = ImageDraw.Draw(shadow)
     fw, fr = ImageFont.truetype(BOLD, 62), ImageFont.truetype(BOLD, 58)
     y = 230
-    for txt, f, col, stroke, scol in [(t, fw, WHITE, 0, None) for t in white] + [(t, fr, RED, 4, WHITE) for t in red]:
+    pst = 5 if PRI_ST else 0
+    for txt, f, col, stroke, scol in [(t, fw, PRI, pst, PRI_ST) for t in white] + [(t, fr, ACC, 4, ACC_ST) for t in red]:
         has_star = txt.startswith("★"); txt = strip_emoji(txt)
         tw = d.textlength(txt, font=f) + (60 if has_star else 0)
         x = (W - tw) / 2 + (60 if has_star else 0)
-        ds.text((x + 3, y + 4), txt, font=f, fill=(0, 0, 0, 200), stroke_width=stroke + 3, stroke_fill=(0, 0, 0, 200))
+        ds.text((x + 3, y + 4), txt, font=f, fill=GLOW, stroke_width=stroke + 3, stroke_fill=GLOW)
         d.text((x, y), txt, font=f, fill=col, stroke_width=stroke, stroke_fill=scol)
-        if has_star: star(d, x - 34, y + 36, 24, "#FFC83D")
+        if has_star: star(d, x - 34, y + 36, 24, STAR)
         y += f.size + 22
     out = Image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(6)), img)
     p = OV / f"top{i}.png"; out.save(p); return p
@@ -75,10 +92,11 @@ def float_png(i, tag, title, sub):
         if d.textlength((cur + " " + w).strip(), font=fs) > cw - 20: lines.append(cur); cur = w
         else: cur = (cur + " " + w).strip()
     lines.append(cur)
-    items = [(tag, ft, WHITE, 4, RED, 80), (title, fT, WHITE, 0, None, 190)] + \
-            [(ln, fs, RED, 4, WHITE, 300 + k * 68) for k, ln in enumerate(lines)]
+    pst = 5 if PRI_ST else 0
+    items = [(tag, ft, ACC, 4, ACC_ST, 80), (title, fT, PRI, pst, PRI_ST, 190)] + \
+            [(ln, fs, ACC, 4, ACC_ST, 300 + k * 68) for k, ln in enumerate(lines)]
     for txt, f, col, st, scol, y in items:
-        ds.text((cx + 3, y + 5), txt, font=f, fill=(0, 0, 0, 210), anchor="mm", stroke_width=st + 4, stroke_fill=(0, 0, 0, 210))
+        ds.text((cx + 3, y + 5), txt, font=f, fill=GLOW, anchor="mm", stroke_width=st + 4, stroke_fill=GLOW)
         d.text((cx, y), txt, font=f, fill=col, anchor="mm", stroke_width=st, stroke_fill=scol)
     out = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(7)), img)
     p = OV / f"card{i}.png"; out.save(p); return p
@@ -142,7 +160,8 @@ for k, (p, a, b) in enumerate(cards):
     xexpr = f"if(lt(t-{a},0.3),{BX}+90*(1-(t-{a})/0.3),{BX})"  # slide masuk dari kanan dalam kad
     fc.append(f"[{last}][s{k}]overlay=x='{xexpr}':y={BY}:enable='between(t,{a},{b - 0.001})'[c{k}]"); last = f"c{k}"
 fc.append(f"[{last}]format=yuv420p[vout]")
-final = OUT / ("CHARMS_BB_Cushion_terapung.mp4" if FLOAT else "CHARMS_BB_Cushion_gabung.mp4")
+NAME = os.environ.get("NAMA") or ("CHARMS_BB_Cushion_terapung" if FLOAT else "CHARMS_BB_Cushion_gabung")
+final = OUT / (NAME + ".mp4")
 subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]",
                 "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "160k",
                 "-movflags", "+faststart", "-shortest", str(final)], check=True)
@@ -154,5 +173,5 @@ for a, b, w, r in TOP[:3]: cues.append((a, b, "\n".join(w + r)))
 for a, b, tag, title, sub in SLIDES[:3]: cues.append((a, b, f"{tag}: {title}\n{sub}"))
 a, b, w, r = TOP[4]; cues.append((a, b, "\n".join(w + r) + "\nSPF30 • Halal • Dermatologist Tested"))
 vtt = "WEBVTT\n\n" + "\n\n".join(f"{i + 1}\n{ts(a)} --> {ts(b)}\n{t}" for i, (a, b, t) in enumerate(cues)) + "\n"
-(OUT / "CHARMS_BB_Cushion_gabung.vtt").write_text(vtt, encoding="utf-8")
+(OUT / (NAME + ".vtt")).write_text(vtt, encoding="utf-8")
 print(final)

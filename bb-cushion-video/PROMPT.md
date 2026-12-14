@@ -46,3 +46,16 @@ Keluarkan juga fail .vtt yang sepadan dengan masa setiap teks.
 ```
 python3 build.py <video1.mov> <video2.mp4> output <folder_font_Poppins>
 ```
+
+## 6 hook (tulisan hitam + emas) — `output/hook/`
+
+| Fail | Hook (hitam) | Baris emas |
+|---|---|---|
+| hook1 | Foundation cepat pecah & nampak kering? | Save video ni untuk refer nanti! |
+| hook2 | Umur 30-an, makeup makin susah nampak smooth? | Mungkin kulit perlukan hidrasi |
+| hook3 | Siap solek pagi dalam masa singkat? | Satu cushion je cukup |
+| hook4 | Apa beza BB Cushion dengan foundation biasa? | Jom kenal satu-satu |
+| hook5 | BB Cushion dengan 8X Hyaluronic Acids? | Save video ni untuk refer nanti! |
+| hook6 | Light Me Up atau Warm Me Up? | Shade mana sesuai untuk anda? |
+
+Bina: `WARNA=hitam-gold HOOK=<1-6> NAMA=hook/CHARMS_BB_Cushion_hook<n> python3 build.py <video1> <video2> output <folder_font> terapung`
