@@ -196,5 +196,24 @@ if ONLY in (None, "B"):
   cuesB += [(a, b, f"{t}: {n}\n{s}") for a, b, t, n, s in B_ing[:3]]
   cuesB += [(10.0, 12.0, "Tekstur ringan, mudah diratakan\nLiputan boleh dibina\nSPF30 • Halal • Dermatologist Tested"),
             (12.0, 15.0, "BAHAN UTAMA, SATU CUSHION\n1. 8X Hyaluronic Acids\n2. Niacinamide\n3. D-Panthenol\nTekan beg kuning 🛒")]
-  render(os.environ.get("NAMA", "DRAF_B_bahan_15s"), segs, ["sa", "sb", "sc"], 15.0, ov, cuesB,
-         ["-loop", "1", "-t", "15", "-i", str(MK), "-loop", "1", "-framerate", "30", "-t", "3", "-i", str(SL)])
+  VB = os.environ.get("VB")  # footage baru untuk Video B (Kak Sally tepuk cushion dalam kereta)
+  if VB:
+      # Muka di separuh bawah frame -> semua teks di bahagian atas (siling kereta)
+      B_top = [(0.0, 3.5, HOOK or ["Apa sebenarnya ada dalam", "BB Cushion ni?"], HOOK_ACC or ["Jom tengok bahan-bahannya"]),
+               (9.5, 12.0, ["Tekstur ringan,", "mudah diratakan"], ["Liputan boleh dibina"])]
+      B_ing = [(3.5, 5.5, "BAHAN 1/3", "8X Hyaluronic Acids", "Bantu kulit terasa lembap & selesa"),
+               (5.5, 7.5, "BAHAN 2/3", "Niacinamide", "Bantu kulit nampak lebih sekata"),
+               (7.5, 9.5, "BAHAN 3/3", "D-Panthenol", "Pro-Vitamin B5, bantu kulit rasa lembut")]
+      ov = [(top_png(f"b_top{i}.png", m, r), a, b, 0, 0, "") for i, (a, b, m, r) in enumerate(B_top)]
+      ov += [(float_png(f"b_ing{i}.png", t, n, s), a, b, 15, 110, "kanan") for i, (a, b, t, n, s) in enumerate(B_ing)]
+      segs = [f"[4:v]scale={W}:{H}:flags=lanczos,setsar=1,fps=30,trim=duration=12.0,setpts=PTS-STARTPTS,format=yuv420p[sa]",
+              f"[3:v]scale=1188:2112,zoompan=z='1+0.05*on/90':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s={W}x{H}:fps=30,setsar=1,fade=in:st=0:d=0.3,format=yuv420p[sc]"]
+      cuesB = [(a, b, "\n".join(m + r)) for a, b, m, r in B_top[:1]]
+      cuesB += [(a, b, f"{t}: {n}\n{s}") for a, b, t, n, s in B_ing]
+      cuesB += [(9.5, 12.0, "Tekstur ringan, mudah diratakan\nLiputan boleh dibina"),
+                (12.0, 15.0, "BAHAN UTAMA, SATU CUSHION\n1. 8X Hyaluronic Acids\n2. Niacinamide\n3. D-Panthenol\nSPF30 • Halal • Dermatologist Tested\nTekan beg kuning 🛒")]
+      render(os.environ.get("NAMA", "DRAF_B_bahan_15s"), segs, ["sa", "sc"], 15.0, ov, cuesB,
+             ["-loop", "1", "-t", "15", "-i", str(MK), "-loop", "1", "-framerate", "30", "-t", "3", "-i", str(SL), "-i", VB])
+  else:
+      render(os.environ.get("NAMA", "DRAF_B_bahan_15s"), segs, ["sa", "sb", "sc"], 15.0, ov, cuesB,
+             ["-loop", "1", "-t", "15", "-i", str(MK), "-loop", "1", "-framerate", "30", "-t", "3", "-i", str(SL)])
