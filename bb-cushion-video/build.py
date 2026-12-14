@@ -1,0 +1,123 @@
+"""Bina video CHARMS Hydrating BB Cushion: gabung video 1 + 2, teks gaya video 3,
+slide bahan-bahan, dan fail VTT.  Guna: python3 build.py <video1> <video2> <folder_output> <folder_font>"""
+import subprocess, sys
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+V1, V2, OUT, FONTS = map(Path, sys.argv[1:5])
+OUT.mkdir(parents=True, exist_ok=True)
+OV = OUT / "overlay"; OV.mkdir(exist_ok=True)
+W, H = 1080, 1920
+BOLD = str(FONTS / "Poppins-Bold.ttf"); XBOLD = str(FONTS / "Poppins-ExtraBold.ttf")
+RED, WHITE, BROWN, PINK, GOLD = "#E8263C", "#FFFFFF", "#4A2E2A", "#F4B6C8", "#B8924A"
+D1 = 11.4  # tempoh video 1; video 2 = 8.0 s
+
+# ---- Babak teks atas (gaya video 3: putih tebal + baris merah) ----
+# (mula, tamat, [baris putih], [baris merah])
+TOP = [
+    (0.0, 3.4, ["Foundation cepat pecah", "& nampak kering? ❓"], ["Save video ni untuk refer nanti!"]),
+    (3.4, 7.2, ["Kenalkan CHARMS Hydrating", "BB Cushion Foundation"], ["Ringan • Lembap • Rupa semula jadi"]),
+    (7.2, D1, ["BB Cushion kita ada 2 shades", "★ Light Me Up", "★ Warm Me Up"], ["Pilih ikut tona kulit anda"]),
+    (D1, D1 + 6.0, ["Apa bahan dalam", "BB Cushion ni?"], ["Jom tengok satu-satu \U0001F447"]),
+    (D1 + 6.0, D1 + 8.0, ["Dah tahu shade mana sesuai?"], ["Tekan beg kuning", "sebelum sold out! \U0001F6D2"]),
+]
+# ---- Slide bahan-bahan (atas video 2, tutup teks 'NEW ARRIVALS 3 March') ----
+SLIDES = [
+    (D1 + 0.0, D1 + 2.0, "BAHAN 1/3", "8X Hyaluronic Acids", "Bantu kulit terasa lembap & selesa"),
+    (D1 + 2.0, D1 + 4.0, "BAHAN 2/3", "Niacinamide", "Bantu kulit nampak lebih sekata"),
+    (D1 + 4.0, D1 + 6.0, "BAHAN 3/3", "D-Panthenol", "Pro-Vitamin B5, bantu kulit rasa lembut"),
+    (D1 + 6.0, D1 + 8.0, "CHARMS", "Hydrating BB Cushion", "Halal • Dermatologist Tested"),
+]
+
+def strip_emoji(s):  # Poppins tiada emoji/bintang: bintang dilukis sendiri, emoji dibuang dari video (kekal dalam VTT)
+    return "".join(c for c in s if ord(c) < 0x2000 or c in "•").strip()
+
+def star(d, cx, cy, r, fill):
+    import math
+    pts = [(cx + (r if i % 2 == 0 else r * .45) * math.sin(i * math.pi / 5),
+            cy - (r if i % 2 == 0 else r * .45) * math.cos(i * math.pi / 5)) for i in range(10)]
+    d.polygon(pts, fill=fill, outline="#C98A00")
+
+def top_png(i, white, red):
+    img = Image.new("RGBA", (W, H)); shadow = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img); ds = ImageDraw.Draw(shadow)
+    fw, fr = ImageFont.truetype(BOLD, 62), ImageFont.truetype(BOLD, 58)
+    y = 230
+    for txt, f, col, stroke, scol in [(t, fw, WHITE, 0, None) for t in white] + [(t, fr, RED, 4, WHITE) for t in red]:
+        has_star = txt.startswith("★"); txt = strip_emoji(txt)
+        tw = d.textlength(txt, font=f) + (60 if has_star else 0)
+        x = (W - tw) / 2 + (60 if has_star else 0)
+        ds.text((x + 3, y + 4), txt, font=f, fill=(0, 0, 0, 200), stroke_width=stroke + 3, stroke_fill=(0, 0, 0, 200))
+        d.text((x, y), txt, font=f, fill=col, stroke_width=stroke, stroke_fill=scol)
+        if has_star: star(d, x - 34, y + 36, 24, "#FFC83D")
+        y += f.size + 22
+    out = Image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(6)), img)
+    p = OV / f"top{i}.png"; out.save(p); return p
+
+CW, CH = 1010, 480
+def base_png():
+    img = Image.new("RGBA", (CW + 40, CH + 40)); sh = Image.new("RGBA", img.size)
+    ImageDraw.Draw(sh).rounded_rectangle((26, 30, CW + 20, CH + 24), 46, fill=(60, 30, 30, 110))
+    img = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)), img)
+    ImageDraw.Draw(img).rounded_rectangle((20, 20, CW + 20, CH + 20), 44, fill=(255, 247, 249, 250), outline=PINK, width=6)
+    p = OV / "card_base.png"; img.save(p); return p
+
+def card_png(i, tag, title, sub):
+    cw, ch = CW, CH
+    img = Image.new("RGBA", (cw + 40, ch + 40)); d = ImageDraw.Draw(img)
+    cx = (cw + 40) / 2
+    ft, fT, fs = ImageFont.truetype(XBOLD, 34), ImageFont.truetype(XBOLD, 76), ImageFont.truetype(BOLD, 40)
+    pw = d.textlength(tag, font=ft) + 64
+    d.rounded_rectangle((cx - pw / 2, 70, cx + pw / 2, 132), 31, fill=RED)
+    d.text((cx, 101), tag, font=ft, fill=WHITE, anchor="mm")
+    size = 76
+    while d.textlength(title, font=fT) > cw - 80: size -= 4; fT = ImageFont.truetype(XBOLD, size)
+    d.text((cx, 235), title, font=fT, fill=BROWN, anchor="mm")
+    d.line((cx - 90, 305, cx + 90, 305), fill=GOLD, width=5)
+    lines, cur = [], ""
+    for w in sub.split():
+        if d.textlength((cur + " " + w).strip(), font=fs) > cw - 120: lines.append(cur); cur = w
+        else: cur = (cur + " " + w).strip()
+    lines.append(cur)
+    for k, ln in enumerate(lines): d.text((cx, 365 + k * 54), ln, font=fs, fill=BROWN, anchor="mm")
+    p = OV / f"card{i}.png"; img.save(p); return p
+
+tops = [(top_png(i, w, r), a, b) for i, (a, b, w, r) in enumerate(TOP)]
+base = base_png()
+cards = [(card_png(i, *s[2:]), s[0], s[1]) for i, s in enumerate(SLIDES)]
+
+# ---- ffmpeg: skala, gabung, tindih overlay ----
+inputs = ["-i", str(V1), "-i", str(V2)]
+inputs += ["-loop", "1", "-t", "19.4", "-i", str(base)]
+for p, _, _ in tops + cards: inputs += ["-loop", "1", "-t", "19.4", "-i", str(p)]
+fc = [f"[0:v]scale={W}:{H},setsar=1,fps=30,format=yuv420p[a]",
+      f"[1:v]scale={W}:{H}:flags=lanczos,setsar=1,fps=30,format=yuv420p[b]",
+      "[0:a]aresample=44100,aformat=channel_layouts=stereo[aa]",
+      "[1:a]aresample=44100,aformat=channel_layouts=stereo,volume=2.2[ba]",
+      "[a][aa][b][ba]concat=n=2:v=1:a=1[v0][aout]"]
+last = "v0"
+BX, BY = (W - CW - 40) // 2, 1010
+fc.append(f"[{last}][2:v]overlay={BX}:{BY}:enable='gte(t,{D1})'[vb]"); last = "vb"
+for k, (p, a, b) in enumerate(tops):
+    n = 3 + k
+    fc.append(f"[{n}:v]format=rgba,fade=in:st={a}:d=0.25:alpha=1[t{k}]")
+    fc.append(f"[{last}][t{k}]overlay=0:0:enable='between(t,{a},{b - 0.001})'[v{k + 1}]"); last = f"v{k + 1}"
+for k, (p, a, b) in enumerate(cards):
+    n = 3 + len(tops) + k
+    fc.append(f"[{n}:v]format=rgba,fade=in:st={a}:d=0.3:alpha=1[s{k}]")
+    xexpr = f"if(lt(t-{a},0.3),{BX}+90*(1-(t-{a})/0.3),{BX})"  # slide masuk dari kanan dalam kad
+    fc.append(f"[{last}][s{k}]overlay=x='{xexpr}':y={BY}:enable='between(t,{a},{b - 0.001})'[c{k}]"); last = f"c{k}"
+fc.append(f"[{last}]format=yuv420p[vout]")
+final = OUT / "CHARMS_BB_Cushion_gabung.mp4"
+subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]",
+                "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "160k",
+                "-movflags", "+faststart", "-shortest", str(final)], check=True)
+
+# ---- VTT ----
+def ts(s): return f"{int(s // 3600):02d}:{int(s % 3600 // 60):02d}:{s % 60:06.3f}"
+cues = []
+for a, b, w, r in TOP[:3]: cues.append((a, b, "\n".join(w + r)))
+for a, b, tag, title, sub in SLIDES[:3]: cues.append((a, b, f"{tag}: {title}\n{sub}"))
+a, b, w, r = TOP[4]; cues.append((a, b, "\n".join(w + r) + "\nHalal • Dermatologist Tested"))
+vtt = "WEBVTT\n\n" + "\n\n".join(f"{i + 1}\n{ts(a)} --> {ts(b)}\n{t}" for i, (a, b, t) in enumerate(cues)) + "\n"
+(OUT / "CHARMS_BB_Cushion_gabung.vtt").write_text(vtt, encoding="utf-8")
+print(final)
