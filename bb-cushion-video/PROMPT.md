@@ -9,19 +9,19 @@
 | Masa | Visual | Teks atas (putih / merah) | Slide bahan |
 |---|---|---|---|
 | 0.0–3.4 | Video 1: pegang cushion & kotak | Foundation cepat pecah & nampak kering? / *Save video ni untuk refer nanti!* | — |
-| 3.4–7.2 | Video 1 | Kenalkan CHARMS Hydrating BB Cushion Foundation / *Ringan • Lembap • Rupa semula jadi* | — |
+| 3.4–7.2 | Video 1 | Kenalkan CHARMS Hydrating BB Cushion Foundation / *Ringan • Lembap • SPF30* | — |
 | 7.2–11.4 | Video 1 | BB Cushion kita ada 2 shades ★ Light Me Up ★ Warm Me Up / *Pilih ikut tona kulit anda* | — |
 | 11.4–13.4 | Video 2: buka cushion | Apa bahan dalam BB Cushion ni? / *Jom tengok satu-satu* | BAHAN 1/3 · 8X Hyaluronic Acids |
 | 13.4–15.4 | Video 2 | (sama) | BAHAN 2/3 · Niacinamide |
 | 15.4–17.4 | Video 2 | (sama) | BAHAN 3/3 · D-Panthenol |
-| 17.4–19.4 | Video 2: swatch jari | Dah tahu shade mana sesuai? / *Tekan beg kuning sebelum sold out!* | CHARMS · Halal • Dermatologist Tested |
+| 17.4–19.4 | Video 2: swatch jari | Dah tahu shade mana sesuai? / *Tekan beg kuning sebelum sold out!* | CHARMS · SPF30 • Halal • Dermatologist Tested |
 
 Kad slide bahan menutup teks lama "NEW ARRIVALS 3 March" dalam video 2.
 
 ## Caption TikTok
 
 > FOUNDATION PECAH? MUNGKIN KULIT PERLU HIDRASI 💧
-> CHARMS Hydrating BB Cushion dengan 8X Hyaluronic Acids, Niacinamide dan D-Panthenol. Ada 2 shades: Light Me Up & Warm Me Up ✨ Siap solek pagi dalam masa singkat.
+> CHARMS Hydrating BB Cushion dengan 8X Hyaluronic Acids, SPF30, Niacinamide dan D-Panthenol. Ada 2 shades: Light Me Up & Warm Me Up ✨ Siap solek pagi dalam masa singkat.
 > Tekan beg kuning 🛒
 > #charmscosmeticskincare #charmslover #charmshalaljakim #hydratingbbcushion #solekanpecah
 
@@ -35,7 +35,7 @@ Teks bertukar setiap babak (3–4 saat).
 Bahagian Video B: letak kad slide bahan-bahan (latar putih-pink, bingkai pink #F4B6C8,
 label merah "BAHAN 1/3", nama bahan coklat ExtraBold, garis emas, satu ayat manfaat)
 — slide masuk dari kanan + fade 0.3s, tukar setiap 2 saat, kad menutup teks lama dalam footage.
-Produk: CHARMS Hydrating BB Cushion. Bahan: 8X Hyaluronic Acids, Niacinamide, D-Panthenol.
+Produk: CHARMS Hydrating BB Cushion SPF30. Bahan: 8X Hyaluronic Acids, Niacinamide, D-Panthenol.
 Shades: Light Me Up, Warm Me Up. Akhir: CTA "Tekan beg kuning" + "Halal • Dermatologist Tested".
 Ikut DNA CHARMS: Ilmu, Integriti, Manfaat — ayat lembut ("bantu", "terasa"), tiada overclaim.
 Keluarkan juga fail .vtt yang sepadan dengan masa setiap teks.

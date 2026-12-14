@@ -16,7 +16,7 @@ D1 = 11.4  # tempoh video 1; video 2 = 8.0 s
 # (mula, tamat, [baris putih], [baris merah])
 TOP = [
     (0.0, 3.4, ["Foundation cepat pecah", "& nampak kering? ❓"], ["Save video ni untuk refer nanti!"]),
-    (3.4, 7.2, ["Kenalkan CHARMS Hydrating", "BB Cushion Foundation"], ["Ringan • Lembap • Rupa semula jadi"]),
+    (3.4, 7.2, ["Kenalkan CHARMS Hydrating", "BB Cushion Foundation"], ["Ringan • Lembap • SPF30"]),
     (7.2, D1, ["BB Cushion kita ada 2 shades", "★ Light Me Up", "★ Warm Me Up"], ["Pilih ikut tona kulit anda"]),
     (D1, D1 + 6.0, ["Apa bahan dalam", "BB Cushion ni?"], ["Jom tengok satu-satu \U0001F447"]),
     (D1 + 6.0, D1 + 8.0, ["Dah tahu shade mana sesuai?"], ["Tekan beg kuning", "sebelum sold out! \U0001F6D2"]),
@@ -26,7 +26,7 @@ SLIDES = [
     (D1 + 0.0, D1 + 2.0, "BAHAN 1/3", "8X Hyaluronic Acids", "Bantu kulit terasa lembap & selesa"),
     (D1 + 2.0, D1 + 4.0, "BAHAN 2/3", "Niacinamide", "Bantu kulit nampak lebih sekata"),
     (D1 + 4.0, D1 + 6.0, "BAHAN 3/3", "D-Panthenol", "Pro-Vitamin B5, bantu kulit rasa lembut"),
-    (D1 + 6.0, D1 + 8.0, "CHARMS", "Hydrating BB Cushion", "Halal • Dermatologist Tested"),
+    (D1 + 6.0, D1 + 8.0, "CHARMS", "Hydrating BB Cushion", "SPF30 • Halal • Dermatologist Tested"),
 ]
 
 def strip_emoji(s):  # Poppins tiada emoji/bintang: bintang dilukis sendiri, emoji dibuang dari video (kekal dalam VTT)
@@ -117,7 +117,7 @@ def ts(s): return f"{int(s // 3600):02d}:{int(s % 3600 // 60):02d}:{s % 60:06.3f
 cues = []
 for a, b, w, r in TOP[:3]: cues.append((a, b, "\n".join(w + r)))
 for a, b, tag, title, sub in SLIDES[:3]: cues.append((a, b, f"{tag}: {title}\n{sub}"))
-a, b, w, r = TOP[4]; cues.append((a, b, "\n".join(w + r) + "\nHalal • Dermatologist Tested"))
+a, b, w, r = TOP[4]; cues.append((a, b, "\n".join(w + r) + "\nSPF30 • Halal • Dermatologist Tested"))
 vtt = "WEBVTT\n\n" + "\n\n".join(f"{i + 1}\n{ts(a)} --> {ts(b)}\n{t}" for i, (a, b, t) in enumerate(cues)) + "\n"
 (OUT / "CHARMS_BB_Cushion_gabung.vtt").write_text(vtt, encoding="utf-8")
 print(final)
