@@ -32,23 +32,49 @@ def txt_png(name, lines, y0=None, badge=False):
         y += f.size + 24
     p = OV / name; Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)), img).save(p); return p
 
+def pill_png(name, head, pills):
+    """Slide promo: tajuk hitam + pil merah bergaris putih (setiap pil PNG sendiri supaya masuk berselang)."""
+    out = []
+    img, sh = Image.new("RGBA", (W, H)), Image.new("RGBA", (W, H)); d, ds = ImageDraw.Draw(img), ImageDraw.Draw(sh)
+    f = F("Bold", 62); y = Y0
+    ds.text((W / 2 + 3, y + 4), head, font=f, fill=GLOW, anchor="mt", stroke_width=9, stroke_fill=GLOW)
+    d.text((W / 2, y), head, font=f, fill=BLACK, anchor="mt", stroke_width=6, stroke_fill=WHITE)
+    p0 = OV / f"{name}_0.png"; Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)), img).save(p0); out.append(p0)
+    y += 110
+    for k, t in enumerate(pills, 1):
+        img = Image.new("RGBA", (W, H)); sh = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img)
+        f = F("ExtraBold", 78); tw = d.textlength(t, font=f); bw, bh = tw + 120, 140; x = (W - bw) / 2
+        ImageDraw.Draw(sh).rounded_rectangle((x + 6, y + 10, x + bw + 6, y + bh + 10), 70, fill=(0, 0, 0, 110))
+        d.rounded_rectangle((x, y, x + bw, y + bh), 70, fill=RED, outline=WHITE, width=8)
+        d.text((W / 2, y + bh / 2), t, font=f, fill=WHITE, anchor="mm")
+        pk = OV / f"{name}_{k}.png"; Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)), img).save(pk); out.append(pk)
+        y += bh + 30
+    return out
+
 waktu = f"MALAM NI, {MASA}!" if MASA else "MALAM NI!"
-T1, T2 = round(DUR / 3, 2), round(DUR * 2 / 3, 2)
+T1, T2, T3 = (round(DUR * k / 4, 2) for k in (1, 2, 3))
 scenes = [
     (0.0, T1, txt_png("s1.png", [("JOM MASUK LIVE", "big"), (waktu, "big"), ("Kak Sally tunggu anda 🤍".replace(" 🤍", ""), "acc")], badge=True),
      ["[LIVE]", "JOM MASUK LIVE", waktu, "Kak Sally tunggu anda"]),
-    (T1, T2, txt_png("s2.png", [("Kita borak pasal kulit", "main"), (PRODUK, "main"), ("Tanya apa je, Kak Sally jawab", "acc")]),
+    (T1, T2, pill_png("promo", "Masuk LIVE malam ni:", ["ADA VOUCHER", "FREE SHIPPING"]),
+     ["Masuk LIVE malam ni:", "ADA VOUCHER", "FREE SHIPPING"]),
+    (T2, T3, txt_png("s2.png", [("Kita borak pasal kulit", "main"), (PRODUK, "main"), ("Tanya apa je, Kak Sally jawab", "acc")]),
      ["Kita borak pasal kulit", PRODUK, "Tanya apa je, Kak Sally jawab"]),
-    (T2, DUR, txt_png("s3.png", [("Follow & tekan loceng", "main"), ("supaya tak terlepas", "main"), ("Jumpa dalam LIVE!", "acc")], badge=True),
+    (T3, DUR, txt_png("s3.png", [("Follow & tekan loceng", "main"), ("supaya tak terlepas", "main"), ("Jumpa dalam LIVE!", "acc")], badge=True),
      ["Follow & tekan loceng", "supaya tak terlepas", "Jumpa dalam LIVE!"]),
 ]
 
 fc = [f"[0:v]trim=0:{DUR},setpts=PTS-STARTPTS,scale={W}:{H}:flags=lanczos,setsar=1,fps=30[v0]"]
 inputs = ["-i", str(SRC)]; last = "v0"
-for i, (a, b, p, _) in enumerate(scenes, 1):
-    inputs += ["-loop", "1", "-t", str(DUR), "-i", str(p)]
-    fc.append(f"[{i}:v]format=rgba,fade=in:st={a}:d=0.3:alpha=1,fade=out:st={b-0.25}:d=0.25:alpha=1[o{i}]")
-    fc.append(f"[{last}][o{i}]overlay=0:0:enable='between(t,{a},{b})'[v{i}]"); last = f"v{i}"
+i = 0
+for a, b, ps, _ in scenes:
+    for j, p in enumerate(ps if isinstance(ps, list) else [ps]):
+        i += 1; st = a + 0.35 * j
+        inputs += ["-loop", "1", "-t", str(DUR), "-i", str(p)]
+        fc.append(f"[{i}:v]format=rgba,fade=in:st={st}:d=0.3:alpha=1,fade=out:st={b-0.25}:d=0.25:alpha=1[o{i}]")
+        # pil masuk dari kanan
+        xe = f"'if(lt(t,{st}+0.3),(1-(t-{st})/0.3)*{W},0)'" if j else "0"
+        fc.append(f"[{last}][o{i}]overlay=x={xe}:y=0:enable='between(t,{st},{b})'[v{i}]"); last = f"v{i}"
 fc.append(f"[{last}]format=yuv420p[out]")
 mp4 = OUT / f"{NAME}.mp4"
 subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[out]", "-an",
