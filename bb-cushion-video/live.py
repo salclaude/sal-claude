@@ -7,14 +7,17 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SRC, OUT, FONTS = map(Path, sys.argv[1:4]); NAME = sys.argv[4] if len(sys.argv) > 4 else "CHARMS_ajak_LIVE"
 OV = OUT / "overlay_live"; OV.mkdir(parents=True, exist_ok=True)
-W, H, DUR = 1080, 1920, 12.0
+W, H = 1080, 1920
+DUR = float(os.environ.get("DUR", "12"))
+PRODUK = os.environ.get("PRODUK", "& BB Cushion CHARMS")
+Y0 = int(os.environ.get("Y0", "150"))
 F = lambda n, s: ImageFont.truetype(str(FONTS / f"Poppins-{n}.ttf"), s)
 BLACK, WHITE, RED = "#111111", "#FFFFFF", "#E8263C"; GLOW = (255, 255, 255, 235)
 MASA = os.environ.get("LIVE_MASA", "").strip()
 
-def txt_png(name, lines, y0=150, badge=False):
+def txt_png(name, lines, y0=None, badge=False):
     img, sh = Image.new("RGBA", (W, H)), Image.new("RGBA", (W, H)); d, ds = ImageDraw.Draw(img), ImageDraw.Draw(sh)
-    y = y0
+    y = Y0 if y0 is None else y0
     if badge:  # lencana LIVE merah berdenyut (titik putih)
         f = F("ExtraBold", 64); tw = d.textlength("LIVE", font=f); bw, bh = tw + 150, 110; x = (W - bw) / 2
         d.rounded_rectangle((x, y, x + bw, y + bh), 28, fill=RED, outline=WHITE, width=6)
@@ -30,12 +33,13 @@ def txt_png(name, lines, y0=150, badge=False):
     p = OV / name; Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)), img).save(p); return p
 
 waktu = f"MALAM NI, {MASA}!" if MASA else "MALAM NI!"
+T1, T2 = round(DUR / 3, 2), round(DUR * 2 / 3, 2)
 scenes = [
-    (0.0, 4.0, txt_png("s1.png", [("JOM MASUK LIVE", "big"), (waktu, "big"), ("Kak Sally tunggu anda 🤍".replace(" 🤍", ""), "acc")], badge=True),
+    (0.0, T1, txt_png("s1.png", [("JOM MASUK LIVE", "big"), (waktu, "big"), ("Kak Sally tunggu anda 🤍".replace(" 🤍", ""), "acc")], badge=True),
      ["[LIVE]", "JOM MASUK LIVE", waktu, "Kak Sally tunggu anda"]),
-    (4.0, 8.0, txt_png("s2.png", [("Kita borak pasal kulit", "main"), ("& BB Cushion CHARMS", "main"), ("Tanya apa je, Kak Sally jawab", "acc")]),
-     ["Kita borak pasal kulit", "& BB Cushion CHARMS", "Tanya apa je, Kak Sally jawab"]),
-    (8.0, 12.0, txt_png("s3.png", [("Follow & tekan loceng", "main"), ("supaya tak terlepas", "main"), ("Jumpa dalam LIVE!", "acc")], badge=True),
+    (T1, T2, txt_png("s2.png", [("Kita borak pasal kulit", "main"), (PRODUK, "main"), ("Tanya apa je, Kak Sally jawab", "acc")]),
+     ["Kita borak pasal kulit", PRODUK, "Tanya apa je, Kak Sally jawab"]),
+    (T2, DUR, txt_png("s3.png", [("Follow & tekan loceng", "main"), ("supaya tak terlepas", "main"), ("Jumpa dalam LIVE!", "acc")], badge=True),
      ["Follow & tekan loceng", "supaya tak terlepas", "Jumpa dalam LIVE!"]),
 ]
 
