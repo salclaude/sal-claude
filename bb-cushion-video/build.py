@@ -12,6 +12,8 @@ W, H = 1080, 1920
 BOLD = str(FONTS / "Poppins-Bold.ttf"); XBOLD = str(FONTS / "Poppins-ExtraBold.ttf")
 RED, WHITE, BROWN, PINK, GOLD = "#E8263C", "#FFFFFF", "#4A2E2A", "#F4B6C8", "#B8924A"
 D1 = 11.4  # tempoh video 1; video 2 = 8.0 s
+SD = 3.5   # slide pilih shade (selepas video 1)
+T2 = D1 + SD  # masa video 2 bermula
 import os
 # ---- Warna: WARNA=hitam-gold -> tulisan hitam + aksen emas; lalai: putih + merah (gaya video 3) ----
 if os.environ.get("WARNA") == "hitam-gold":
@@ -42,15 +44,15 @@ TOP = [
     (5.6, 7.2, ["BB Cushion kita ada 2 shades", "★ Light Me Up", "★ Warm Me Up"], []),
     (7.2, 9.3, ["This one shade Light Me Up", "Untuk skin tone:"], ["Cerah ke cerah sederhana/", "kuning langsat"]),
     (9.3, D1, ["This one shade Warm Me Up", "Untuk skin tone:"], ["Medium/ natural tone/", "sawo matang"]),
-    (D1, D1 + 6.0, ["Apa bahan dalam", "BB Cushion ni?"], ["Jom tengok satu-satu \U0001F447"]),
-    (D1 + 6.0, D1 + 8.0, ["Dah tahu shade mana sesuai?"], ["Tekan beg kuning", "sebelum sold out! \U0001F6D2"]),
+    (T2, T2 + 6.0, ["Apa bahan dalam", "BB Cushion ni?"], ["Jom tengok satu-satu \U0001F447"]),
+    (T2 + 6.0, T2 + 8.0, ["Dah tahu shade mana sesuai?"], ["Tekan beg kuning", "sebelum sold out! \U0001F6D2"]),
 ]
 # ---- Slide bahan-bahan (atas video 2, tutup teks 'NEW ARRIVALS 3 March') ----
 SLIDES = [
-    (D1 + 0.0, D1 + 2.0, "BAHAN 1/3", "8X Hyaluronic Acids", "Bantu kulit terasa lembap & selesa"),
-    (D1 + 2.0, D1 + 4.0, "BAHAN 2/3", "Niacinamide", "Bantu kulit nampak lebih sekata"),
-    (D1 + 4.0, D1 + 6.0, "BAHAN 3/3", "D-Panthenol", "Pro-Vitamin B5, bantu kulit rasa lembut"),
-    (D1 + 6.0, D1 + 8.0, "CHARMS", "Hydrating BB Cushion", "SPF30 • Halal • Dermatologist Tested"),
+    (T2 + 0.0, T2 + 2.0, "BAHAN 1/3", "8X Hyaluronic Acids", "Bantu kulit terasa lembap & selesa"),
+    (T2 + 2.0, T2 + 4.0, "BAHAN 2/3", "Niacinamide", "Bantu kulit nampak lebih sekata"),
+    (T2 + 4.0, T2 + 6.0, "BAHAN 3/3", "D-Panthenol", "Pro-Vitamin B5, bantu kulit rasa lembut"),
+    (T2 + 6.0, T2 + 8.0, "CHARMS", "Hydrating BB Cushion", "SPF30 • Halal • Dermatologist Tested"),
 ]
 
 def strip_emoji(s):  # Poppins tiada emoji/bintang: bintang dilukis sendiri, emoji dibuang dari video (kekal dalam VTT)
@@ -129,6 +131,43 @@ def card_png(i, tag, title, sub):
     for k, ln in enumerate(lines): d.text((cx, 365 + k * 54), ln, font=fs, fill=BROWN, anchor="mm")
     p = OV / f"card{i}.png"; img.save(p); return p
 
+def shade_png():
+    """Slide penuh 'PILIH SHADE IKUT KULIT' dengan warna sebenar 2 shade."""
+    import math
+    img = Image.new("RGB", (W, H), "#231A13"); px = img.load()
+    for y in range(0, H, 2):  # latar coklat gelap, cahaya emas di tengah
+        for x in range(0, W, 2):
+            t = max(0.0, 1 - math.hypot((x - W / 2) / 700, (y - 980) / 900))
+            c = tuple(int(a + (b - a) * t) for a, b in zip((0x1E, 0x15, 0x0F), (0x62, 0x4C, 0x2C)))
+            for dx in (0, 1):
+                for dy in (0, 1): px[x + dx, y + dy] = c
+    d = ImageDraw.Draw(img); GOLDL = "#E2B867"
+    fi = ImageFont.truetype(str(FONTS / "Poppins-ExtraBoldItalic.ttf"), 48)
+    pw = d.textlength("PILIH SHADE", font=fi) + 80
+    pill = Image.new("RGBA", (int(pw), 96)); pd = ImageDraw.Draw(pill)
+    for yy in range(96):  # pil emas bergradien
+        k = yy / 95; col = tuple(int(a + (b - a) * k) for a, b in zip((0xF6, 0xDC, 0x9C), (0xC8, 0x95, 0x48)))
+        pd.line((0, yy, pw, yy), fill=col)
+    m = Image.new("L", pill.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, pw - 1, 95), 22, fill=255)
+    img.paste(pill, (int((W - pw) / 2), 330), m)
+    d.text((W / 2, 378), "PILIH SHADE", font=fi, fill="#1E140B", anchor="mm")
+    fT = ImageFont.truetype(XBOLD, 168)
+    w1, w2 = d.textlength("IKUT ", font=fT), d.textlength("KULIT", font=fT); x0 = (W - w1 - w2) / 2
+    for dx, dy in ((5, 7),): d.text((x0 + dx, 545 + dy), "IKUT KULIT", font=fT, fill="#120C07", anchor="lm")
+    d.text((x0, 545), "IKUT ", font=fT, fill=WHITE, anchor="lm")
+    d.text((x0 + w1, 545), "KULIT", font=fT, fill=GOLDL, anchor="lm")
+    fL, fD = ImageFont.truetype(XBOLD, 60), ImageFont.truetype(BOLD, 40)
+    for cx, col, name, desc in [(285, "#E5C7AB", "LIGHT ME UP", ["cerah, cerah sederhana", "& kuning langsat"]),
+                                (795, "#CCA884", "WARM ME UP", ["kulit medium:", "tak cerah, tak gelap"])]:
+        r = 205
+        d.ellipse((cx - r - 8, 1000 - r - 8, cx + r + 8, 1000 + r + 8), fill="#CFA776")
+        d.ellipse((cx - r, 1000 - r, cx + r, 1000 + r), fill=col)
+        d.text((cx, 1300), name, font=fL, fill=GOLDL, anchor="mm")
+        for k, ln in enumerate(desc): d.text((cx, 1385 + k * 58), ln, font=fD, fill=WHITE, anchor="mm")
+    fB = ImageFont.truetype(str(FONTS / "Poppins-BoldItalic.ttf"), 50)
+    d.text((W / 2, 1600), "Hydrating BB Cushion SPF30", font=fB, fill=WHITE, anchor="mm")
+    p = OV / "shade.png"; img.save(p); return p
+
 def mask_png():
     m = Image.new("L", (W, 1000), 255); d = ImageDraw.Draw(m)
     for y in range(860, 1000): d.line((0, y, W, y), fill=int(255 * (1000 - y) / 140))
@@ -140,10 +179,13 @@ cards = [(card_png(i, *s[2:]), s[0], s[1]) for i, s in enumerate(SLIDES)]
 
 # ---- ffmpeg: skala, gabung, tindih overlay ----
 inputs = ["-i", str(V1), "-i", str(V2)]
-inputs += ["-loop", "1", "-t", "19.4", "-i", str(base)]
-for p, _, _ in tops + cards: inputs += ["-loop", "1", "-t", "19.4", "-i", str(p)]
-inputs += ["-loop", "1", "-t", "19.4", "-i", str(mask_png())]
+inputs += ["-loop", "1", "-t", "23", "-i", str(base)]
+for p, _, _ in tops + cards: inputs += ["-loop", "1", "-t", "23", "-i", str(p)]
+inputs += ["-loop", "1", "-t", "23", "-i", str(mask_png())]
 MASK = 3 + len(tops) + len(cards)  # indeks input topeng gradient
+inputs += ["-loop", "1", "-framerate", "30", "-t", str(SD), "-i", str(shade_png())]
+inputs += ["-f", "lavfi", "-t", str(SD), "-i", "anullsrc=r=44100:cl=stereo"]
+SHADE, SIL = MASK + 1, MASK + 2
 fc = [f"[0:v]scale={W}:{H},setsar=1,fps=30,format=yuv420p[a]",
       # Video 2: buang tulisan 'NEW ARRIVALS 3 March' -> ambil bahagian atas bersih (y<445),
       # bahagian bawah diisi pantulan kabur footage yang sama (tiada tulisan langsung)
@@ -153,10 +195,12 @@ fc = [f"[0:v]scale={W}:{H},setsar=1,fps=30,format=yuv420p[a]",
       "[bg][b7]overlay=0:0:shortest=1,format=yuv420p[b]",
       "[0:a]aresample=44100,aformat=channel_layouts=stereo[aa]",
       "[1:a]aresample=44100,aformat=channel_layouts=stereo,volume=2.2[ba]",
-      "[a][aa][b][ba]concat=n=2:v=1:a=1[v0][aout]"]
+      # slide shade: zoom perlahan + fade masuk
+      f"[{SHADE}:v]scale=1188:2112,zoompan=z='1+0.06*on/{int(SD * 30)}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s={W}x{H}:fps=30,setsar=1,fade=in:st=0:d=0.3,format=yuv420p[sl]",
+      "[a][aa][sl][" + str(SIL) + ":a][b][ba]concat=n=3:v=1:a=1[v0][aout]"]
 last = "v0"
 BX, BY = (W - CW - 40) // 2, 1060
-fc.append(f"[{last}][2:v]overlay={BX}:{BY}:enable='gte(t,{D1})'[vb]"); last = "vb"
+fc.append(f"[{last}][2:v]overlay={BX}:{BY}:enable='gte(t,{T2})'[vb]"); last = "vb"
 for k, (p, a, b) in enumerate(tops):
     n = 3 + k
     fc.append(f"[{n}:v]format=rgba,fade=in:st={a}:d=0.25:alpha=1[t{k}]")
@@ -177,6 +221,7 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".j
 def ts(s): return f"{int(s // 3600):02d}:{int(s % 3600 // 60):02d}:{s % 60:06.3f}"
 cues = []
 for a, b, w, r in TOP[:5]: cues.append((a, b, "\n".join(w + r)))
+cues.append((D1, T2, "PILIH SHADE IKUT KULIT\nLIGHT ME UP: cerah, cerah sederhana & kuning langsat\nWARM ME UP: kulit medium, tak cerah, tak gelap\nHydrating BB Cushion SPF30"))
 for a, b, tag, title, sub in SLIDES[:3]: cues.append((a, b, f"{tag}: {title}\n{sub}"))
 a, b, w, r = TOP[6]; cues.append((a, b, "\n".join(w + r) + "\nSPF30 • Halal • Dermatologist Tested"))
 vtt = "WEBVTT\n\n" + "\n\n".join(f"{i + 1}\n{ts(a)} --> {ts(b)}\n{t}" for i, (a, b, t) in enumerate(cues)) + "\n"

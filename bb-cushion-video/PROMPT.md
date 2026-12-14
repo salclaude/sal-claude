@@ -4,7 +4,7 @@
 **Prinsip brand:** Ilmu • Integriti • Manfaat. Tiada overclaim, tiada rasa takut.
 **Gaya rujukan:** video 3 (teks putih tebal di atas, baris merah di bawahnya, tukar ikut babak)
 
-## Struktur video (19.4 saat, 1080×1920)
+## Struktur video (22.9 saat, 1080×1920)
 
 | Masa | Visual | Teks atas (putih / merah) | Slide bahan |
 |---|---|---|---|
@@ -13,10 +13,11 @@
 | 5.6–7.2 | Video 1 | BB Cushion kita ada 2 shades ★ Light Me Up ★ Warm Me Up | — |
 | 7.2–9.3 | Video 1 | This one shade Light Me Up / Untuk skin tone: / *Cerah ke cerah sederhana/ kuning langsat* | — |
 | 9.3–11.4 | Video 1 | This one shade Warm Me Up / Untuk skin tone: / *Medium/ natural tone/ sawo matang* | — |
-| 11.4–13.4 | Video 2: buka cushion | Apa bahan dalam BB Cushion ni? / *Jom tengok satu-satu* | BAHAN 1/3 · 8X Hyaluronic Acids |
-| 13.4–15.4 | Video 2 | (sama) | BAHAN 2/3 · Niacinamide |
-| 15.4–17.4 | Video 2 | (sama) | BAHAN 3/3 · D-Panthenol |
-| 17.4–19.4 | Video 2: swatch jari | Dah tahu shade mana sesuai? / *Tekan beg kuning sebelum sold out!* | CHARMS · SPF30 • Halal • Dermatologist Tested |
+| 11.4–14.9 | Slide grafik | PILIH SHADE **IKUT KULIT** — bulatan warna Light Me Up (#E5C7AB) & Warm Me Up (#CCA884), Hydrating BB Cushion SPF30 | — |
+| 14.9–16.9 | Video 2: buka cushion | Apa bahan dalam BB Cushion ni? / *Jom tengok satu-satu* | BAHAN 1/3 · 8X Hyaluronic Acids |
+| 16.9–18.9 | Video 2 | (sama) | BAHAN 2/3 · Niacinamide |
+| 18.9–20.9 | Video 2 | (sama) | BAHAN 3/3 · D-Panthenol |
+| 20.9–22.9 | Video 2: swatch jari | Dah tahu shade mana sesuai? / *Tekan beg kuning sebelum sold out!* | CHARMS · SPF30 • Halal • Dermatologist Tested |
 
 Tulisan asal video 2 ("NEW ARRIVALS 3 March") dibuang: hanya bahagian atas footage yang bersih digunakan, bahagian bawah diisi pantulan kabur footage yang sama.
 
