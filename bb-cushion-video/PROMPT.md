@@ -47,15 +47,15 @@ Keluarkan juga fail .vtt yang sepadan dengan masa setiap teks.
 python3 build.py <video1.mov> <video2.mp4> output <folder_font_Poppins>
 ```
 
-## 6 hook — hook 1–3 hitam + emas, hook 4–6 hitam + putih (`output/hook/`)
+## 6 hook — hook 1–3 hitam + merah, hook 4–6 hitam + putih (`output/hook/`)
 
-| Fail | Hook (hitam) | Baris aksen (emas / putih) |
+| Fail | Hook (hitam) | Baris aksen (merah / putih) |
 |---|---|---|
-| hook1_hitam_gold | Foundation cepat pecah & nampak kering? | Save video ni untuk refer nanti! |
-| hook2_hitam_gold | Umur 30-an, makeup makin susah nampak smooth? | Mungkin kulit perlukan hidrasi |
-| hook3_hitam_gold | Siap solek pagi dalam masa singkat? | Satu cushion je cukup |
+| hook1_hitam_merah | Foundation cepat pecah & nampak kering? | Save video ni untuk refer nanti! |
+| hook2_hitam_merah | Umur 30-an, makeup makin susah nampak smooth? | Mungkin kulit perlukan hidrasi |
+| hook3_hitam_merah | Siap solek pagi dalam masa singkat? | Satu cushion je cukup |
 | hook4_hitam_putih | Apa beza BB Cushion dengan foundation biasa? | Jom kenal satu-satu |
 | hook5_hitam_putih | BB Cushion dengan 8X Hyaluronic Acids? | Save video ni untuk refer nanti! |
 | hook6_hitam_putih | Light Me Up atau Warm Me Up? | Shade mana sesuai untuk anda? |
 
-Bina: `WARNA=hitam-gold` atau `WARNA=hitam-putih`, `HOOK=<1-6> NAMA=hook/<nama_fail> python3 build.py <video1> <video2> output <folder_font> terapung`
+Bina: `WARNA=hitam-merah` atau `WARNA=hitam-putih`, `HOOK=<1-6> NAMA=hook/<nama_fail> python3 build.py <video1> <video2> output <folder_font> terapung`
