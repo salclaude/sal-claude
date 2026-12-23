@@ -26,10 +26,10 @@ VIDS = {
  5: ("hook5_jangan_beli_set_besar", ["Jangan beli set besar", "*kalau belum cuba ni!"], SET,
      ["Kenal kulit sendiri dulu,", "*baru pilih saiz besar"], ["Beli yang perlu dulu", "*Tekan beg kuning"]),
  6: ("payday_sales", ["GAJI DAH MASUK?", "*Payday, jom upah diri!"], SET,
-     ["Voucher dah ada,", "*FREE SHIPPING pun ada!"], ["PAYDAY SALE", "*Claim di beg kuning"]),
+     ["Banyak VOUCHER, boleh pilih!", "*FREE SHIPPING pun ada!"], ["PAYDAY SALE", "*Pilih voucher di beg kuning"]),
  # 7-11: hook daripada poster "5 Hook Yang Menjadi", disesuaikan untuk set trial
  7: ("terbukti1_harga", ["Weh, turun harga", "*pulak harini!"], "Ada voucher + free shipping",
-     ["Ada VOUCHER", "*+ FREE SHIPPING"], ["Claim voucher dulu", "*Tekan beg kuning"]),
+     ["Banyak VOUCHER, boleh pilih!", "*+ FREE SHIPPING"], ["Pilih voucher yang anda nak", "*Tekan beg kuning"]),
  8: ("terbukti2_masalah_kulit", ["Umur 30-40an,", "malas nak bersiap,", "*tapi jeragat jelas nampak?"], "Mula dengan jaga asas",
      ["Jaga asas setiap hari:", "*bersih, lembap, SPF50+"], ["Konsisten itu kuncinya", "*Tekan beg kuning"]),
  9: ("terbukti3_soalan", ["Dah pakai krim siang,", "*perlu sunscreen lagi ke?"], "Jom tengok dalam set ni",
