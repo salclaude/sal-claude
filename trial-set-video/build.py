@@ -78,15 +78,21 @@ def label(t, size=62, maxw=960):
     im = Image.new("RGBA", (w, h)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, w - 1, h - 1), 16, fill=YEL if y else WHITE)
     d.text((w / 2, h / 2), t, font=f, fill=BLACK, anchor="mm"); return shadowed(im)
-CW, CH, RH = 800, 372, 80
+CW, CH, RH = 860, 400, 88
+TERAPUNG = {6}  # VTT dengan senarai lutsinar (tiada kad putih), tulisan terapung
+FLOAT = False
 def list_card(k):  # kad kosong + k baris
     im = Image.new("RGBA", (CW, CH)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((8, 10, CW - 1, CH - 1), 18, fill=BLACK)
-    d.rounded_rectangle((0, 0, CW - 10, CH - 12), 18, fill=(250, 250, 250), outline=BLACK, width=3)
+    if not FLOAT:
+        d.rounded_rectangle((8, 10, CW - 1, CH - 1), 18, fill=BLACK)
+        d.rounded_rectangle((0, 0, CW - 10, CH - 12), 18, fill=(250, 250, 250), outline=BLACK, width=3)
     for i, (n, s) in enumerate(ROWS[:k]): row(d, i, n, s, 0)
     return im
 def row(d, i, n, s, dx):
     y = 22 + i * RH + RH / 2
+    if FLOAT:
+        d.text((14 + dx, y), n, font=F("Bold", 60), fill=WHITE, anchor="lm", stroke_width=7, stroke_fill=BLACK)
+        d.text((CW - 14 + dx, y), s, font=F("Bold", 42), fill=YEL, anchor="rm", stroke_width=6, stroke_fill=BLACK); return
     d.text((40 + dx, y), n, font=F("Bold", 50), fill=BLACK, anchor="lm")
     d.text((CW - 46 + dx, y), s, font=F("SemiBold", 38), fill=(80, 70, 0), anchor="rm")
 def arrow():
@@ -118,6 +124,7 @@ def slide(fr, sp, cy, t, t0, t1, side):
 
 def ts(s): return f"00:00:{s:06.3f}"
 def build(k, segs):
+    global FLOAT; FLOAT = k in TERAPUNG
     name, hook, small, mid, cta = VIDS[k]; name = f"CHARMS_TrialSet_{name}"
     D = [len(s) / FPS for s in segs]; A = np.cumsum([0] + D); TOT = A[-1]
     hs = 74 if k == 6 else 64 if len(hook) == 2 else 56
@@ -145,12 +152,14 @@ def build(k, segs):
             if cur:
                 L = Image.new("RGBA", card.size); row(ImageDraw.Draw(L), cur[0], *ROWS[cur[0]], (1 - ease(cur[1] / .3)) * 260)
                 clip = Image.new("L", card.size); ImageDraw.Draw(clip).rectangle((8, 8, CW - 18, CH - 20), fill=255)
-                card = Image.composite(Image.alpha_composite(card, L), card, clip)
-            sp = shadowed(card).rotate(1.6, expand=True, resample=Image.BICUBIC)
+                if FLOAT:  # baris baru slide + pudar masuk
+                    L.putalpha(L.getchannel("A").point(lambda v: int(v * min(1, cur[1] / .2)))); card = Image.alpha_composite(card, L)
+                else: card = Image.composite(Image.alpha_composite(card, L), card, clip)
+            sp = shadowed(card, 10, 6, 150) if FLOAT else shadowed(card).rotate(1.6, expand=True, resample=Image.BICUBIC)
             z = ease(u / .32); 
             if z < 1.0 and u < .32: sp = sp.resize((max(2, int(sp.width * max(z, .05))), max(2, int(sp.height * max(z, .05)))))
-            al = min(1, (A[3] - t) / .18); put(fr, sp, 520, 1395, al)
-            if u > .3:
+            al = min(1, (A[3] - t) / .18); put(fr, sp, 520, 1395 + (7 * np.sin(u * 2.6) if FLOAT else 0), al)
+            if u > .3 and not FLOAT:
                 put(fr, ARROW, 235, 1155, al); L = Image.new("RGBA", (52, 52)); ImageDraw.Draw(L).ellipse((3, 3, 48, 48), fill=YEL, outline=BLACK, width=4)
                 put(fr, L, 126, 1222, al)
         # Babak 3: ayat sebab
