@@ -27,6 +27,17 @@ VIDS = {
      ["Kenal kulit sendiri dulu,", "*baru pilih saiz besar"], ["Beli yang perlu dulu", "*Tekan beg kuning"]),
  6: ("payday_sales", ["GAJI DAH MASUK?", "*Payday, jom upah diri!"], SET,
      ["Tak perlu beli semua.", "*Mula dengan 4 yang asas"], ["PAYDAY SALE", "*Semak harga di beg kuning"]),
+ # 7-11: hook daripada poster "5 Hook Yang Menjadi", disesuaikan untuk set trial
+ 7: ("terbukti1_harga", ["Weh, turun harga", "*pulak harini!"], SET,
+     ["Satu kotak, 4 langkah.", "*Sesuai untuk mula cuba"], ["Semak harga hari ini", "*Tekan beg kuning"]),
+ 8: ("terbukti2_masalah_kulit", ["Umur 30-40an,", "malas nak bersiap,", "*tapi jeragat jelas nampak?"], "Mula dengan jaga asas",
+     ["Jaga asas setiap hari:", "*bersih, lembap, SPF50+"], ["Konsisten itu kuncinya", "*Tekan beg kuning"]),
+ 9: ("terbukti3_soalan", ["Dah pakai krim siang,", "*perlu sunscreen lagi ke?"], "Jom tengok dalam set ni",
+     ["Krim siang Hydra Fresh", "*dah ada SPF50+ PA++++"], ["Lembap + SPF, satu langkah", "*Tekan beg kuning"]),
+ 10: ("terbukti4_review_jujur", ["Lama I tangguh", "nak cuba set ni.", "*Akhirnya I beli."], SET,
+     ["Kecil je, tapi lengkap.", "*4 langkah siang malam"], ["Nak cuba juga?", "*Tekan beg kuning"]),
+ 11: ("terbukti5_working_mom", ["Working mom,", "penat nak bersiap tapi", "*nak nampak presentable?"], "Rutin ringkas je",
+     ["Pagi sibuk? 3 langkah je.", "*Krim siang ada tint + SPF50+"], ["Ringkas untuk hari sibuk", "*Tekan beg kuning"]),
 }
 ROWS = [("1. Cleanser", "bersihkan kulit"), ("2. Toner", "segarkan kulit"),
         ("3. Krim Siang", "lembap + SPF50+"), ("4. Krim Malam", "lembapkan kulit")]
@@ -40,10 +51,10 @@ def load(src, vf):
                          check=True, stdout=subprocess.PIPE).stdout
     return np.frombuffer(raw, np.uint8).reshape(-1, 1974, 1080, 3)
 def footage():
-    a = load(V1, f"{GRADE},{WARM}")
-    b1 = load(V2, f"trim=0:3.25,{GRADE},{COOL}")
-    b2 = load(V2, f"trim=4.3:6.7,{GRADE},{COOL}")
-    c = load(V3, f"reverse,{GRADE},{WARM}")
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(4) as ex:
+        a, b1, b2, c = ex.map(lambda x: load(*x), [(V1, f"{GRADE},{WARM}"), (V2, f"trim=0:3.25,{GRADE},{COOL}"),
+                                                  (V2, f"trim=4.3:6.7,{GRADE},{COOL}"), (V3, f"reverse,{GRADE},{WARM}")])
     PAD = 150; out = []
     for f in a:  # kotak diturunkan 150px supaya hook tak tutup logo; atas = pantulan latar yang dikaburkan
         top = Image.fromarray(f[:PAD][::-1]).filter(ImageFilter.GaussianBlur(14))
@@ -97,7 +108,9 @@ def put(fr, sp, cx, cy, alpha=1.0):
     if alpha <= 0: return
     if alpha < 1: sp = sp.copy(); sp.putalpha(sp.getchannel("A").point(lambda v: int(v * alpha)))
     x, y = int(round(cx - sp.width / 2)), int(round(cy - sp.height / 2))
-    layer = Image.new("RGBA", fr.size); layer.paste(sp, (x, y)); fr.alpha_composite(layer)
+    sx, sy = max(0, -x), max(0, -y)
+    if x >= W or y >= H or sx >= sp.width or sy >= sp.height: return
+    fr.alpha_composite(sp, (x + sx, y + sy), (sx, sy))
 def slide(fr, sp, cy, t, t0, t1, side):
     """Slide masuk dari sisi (0.38s), pudar keluar (0.18s)."""
     if not t0 <= t < t1: return
@@ -107,7 +120,7 @@ def ts(s): return f"00:00:{s:06.3f}"
 def build(k, segs):
     name, hook, small, mid, cta = VIDS[k]; name = f"CHARMS_TrialSet_{name}"
     D = [len(s) / FPS for s in segs]; A = np.cumsum([0] + D); TOT = A[-1]
-    hs = 74 if k == 6 else 64
+    hs = 74 if k == 6 else 64 if len(hook) == 2 else 56
     H_ = [label(x, hs) for x in hook]; SM = label(small, 50); T_ = [label(x, 60) for x in ("Dalam satu kotak", "*ada 4 langkah")]
     M_ = [label(x, 60) for x in mid]; C_ = [label(cta[0], 84 if k == 6 else 60), label(cta[1], 66)]
     out = OUT / f"{name}.mp4"
@@ -117,7 +130,8 @@ def build(k, segs):
     for f in (f for s in segs for f in s):
         t = n / FPS; n += 1; fr = Image.fromarray(f).convert("RGBA")
         # Babak 1: hook (penuh sejak frame pertama supaya muka depan ada teks, baris 2 slide masuk)
-        slide(fr, H_[0], 200, t, -1, A[1], -1); slide(fr, H_[1], 304, t, .15, A[1], 1)
+        for i, sp in enumerate(H_):
+            slide(fr, sp, (200, 304)[i] if len(H_) == 2 else 146 + i * 88, t, -1 if i == 0 else .15 + .3 * (i - 1), A[1], -1 if i % 2 == 0 else 1)
         slide(fr, SM, 1505, t, 1.1, A[1], -1)
         # Babak 2: senarai 4 langkah
         b = A[1]; slide(fr, T_[0], 200, t, b + .05, A[2], -1); slide(fr, T_[1], 298, t, b + .2, A[2], 1)

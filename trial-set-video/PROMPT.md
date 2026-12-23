@@ -45,6 +45,28 @@ Kenal kulit sendiri dulu, baru pilih saiz besar. Set percubaan ni ada 4 langkah 
 Payday, jom upah diri! 💸 Tak perlu beli semua, mula dengan 4 langkah yang asas dulu. Semak harga payday di beg kuning 🛒
 #paydaysale #charmscosmeticskincare #charmslover #skinrefiningset #settrial
 
+## 5 hook terbukti (poster "5 Hook Yang Menjadi"), disesuaikan untuk set trial
+
+**T1 · Weh, turun harga pulak harini!** (guna hanya bila promo betul-betul ada)
+Yang tunggu nak cuba CHARMS, ni masanya 💛 Satu kotak ada cleanser, toner, krim siang SPF50+ dan krim malam. Semak harga hari ini di beg kuning 🛒
+#charmscosmeticskincare #charmslover #skinrefiningset #settrial #promohariini
+
+**T2 · Umur 30-40an, malas nak bersiap, tapi jeragat jelas nampak?**
+Mula dengan jaga asas dulu 🤍 Bersih, lembap dan SPF50+ setiap hari. Yang penting konsisten. Tekan beg kuning 🛒
+#charmscosmeticskincare #charmslover #skinrefiningset #skincare30an #jagakulit
+
+**T3 · Dah pakai krim siang, perlu sunscreen lagi ke?**
+Krim siang Hydra Fresh dalam set ni dah ada SPF50+ PA++++ ☀️ Sapu secukupnya dan ulang bila lama di luar. Tekan beg kuning 🛒
+#charmscosmeticskincare #charmslover #skinrefiningset #hydrafresh #spf50
+
+**T4 · Lama I tangguh nak cuba set ni. Akhirnya I beli.** (guna hanya kalau ini pengalaman sebenar)
+Kecil je, tapi lengkap 4 langkah siang malam. Siapa lagi yang asyik tangguh? Komen 👇 Tekan beg kuning 🛒
+#charmscosmeticskincare #charmslover #skinrefiningset #reviewjujur #settrial
+
+**T5 · Working mom, penat nak bersiap tapi nak nampak presentable?**
+Pagi: cleanser, toner, krim siang. 3 langkah je, dan krim siang ada tint + SPF50+ 💛 Tekan beg kuning 🛒
+#charmscosmeticskincare #charmslover #skinrefiningset #workingmom #rutinpagi
+
 ## Bina semula
 
 `python3 build.py <video_kotak> <video_isi> <video_kotak_akhir> output <folder_font_Poppins> [nombor VTT]`
