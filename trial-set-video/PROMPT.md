@@ -42,7 +42,7 @@ Kenal kulit sendiri dulu, baru pilih saiz besar. Set percubaan ni ada 4 langkah 
 #charmscosmeticskincare #charmslover #skinrefiningset #settrial #bijakbelanja
 
 **6 · PAYDAY: Gaji dah masuk?**
-Payday, jom upah diri! 💸 Ada banyak voucher dalam beg kuning, pilih je mana satu yang anda nak. Free shipping pun ada 🚚 Tekan beg kuning 🛒
+Payday ni, jom hargai diri kita sendiri, jom reward diri kita sendiri 💸 Ada banyak voucher dalam beg kuning, pilih je mana satu yang anda nak. Free shipping pun ada 🚚 Tekan beg kuning 🛒
 #paydaysale #charmscosmeticskincare #charmslover #skinrefiningset #settrial
 
 ## 5 hook terbukti (poster "5 Hook Yang Menjadi"), disesuaikan untuk set trial

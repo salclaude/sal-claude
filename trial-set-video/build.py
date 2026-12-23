@@ -25,7 +25,7 @@ VIDS = {
      ["Saiz kecil, senang bawa.", "*Rutin siang malam lengkap"], ["Masuk beg, terus jalan", "*Tekan beg kuning"]),
  5: ("hook5_jangan_beli_set_besar", ["Jangan beli set besar", "*kalau belum cuba ni!"], SET,
      ["Kenal kulit sendiri dulu,", "*baru pilih saiz besar"], ["Beli yang perlu dulu", "*Tekan beg kuning"]),
- 6: ("payday_sales", ["GAJI DAH MASUK?", "*Payday, jom upah diri!"], SET,
+ 6: ("payday_sales", ["GAJI DAH MASUK?", "*Jom reward diri sendiri!"], "Jom hargai diri kita sendiri",
      ["Banyak VOUCHER, boleh pilih!", "*FREE SHIPPING pun ada!"], ["PAYDAY SALE", "*Pilih voucher di beg kuning"]),
  # 7-11: hook daripada poster "5 Hook Yang Menjadi", disesuaikan untuk set trial
  7: ("terbukti1_harga", ["Weh, turun harga", "*pulak harini!"], "Ada voucher + free shipping",
