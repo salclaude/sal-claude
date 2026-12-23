@@ -26,10 +26,10 @@ VIDS = {
  5: ("hook5_jangan_beli_set_besar", ["Jangan beli set besar", "*kalau belum cuba ni!"], SET,
      ["Kenal kulit sendiri dulu,", "*baru pilih saiz besar"], ["Beli yang perlu dulu", "*Tekan beg kuning"]),
  6: ("payday_sales", ["GAJI DAH MASUK?", "*Payday, jom upah diri!"], SET,
-     ["Tak perlu beli semua.", "*Mula dengan 4 yang asas"], ["PAYDAY SALE", "*Semak harga di beg kuning"]),
+     ["Voucher dah ada,", "*FREE SHIPPING pun ada!"], ["PAYDAY SALE", "*Claim di beg kuning"]),
  # 7-11: hook daripada poster "5 Hook Yang Menjadi", disesuaikan untuk set trial
- 7: ("terbukti1_harga", ["Weh, turun harga", "*pulak harini!"], SET,
-     ["Satu kotak, 4 langkah.", "*Sesuai untuk mula cuba"], ["Semak harga hari ini", "*Tekan beg kuning"]),
+ 7: ("terbukti1_harga", ["Weh, turun harga", "*pulak harini!"], "Ada voucher + free shipping",
+     ["Ada VOUCHER", "*+ FREE SHIPPING"], ["Claim voucher dulu", "*Tekan beg kuning"]),
  8: ("terbukti2_masalah_kulit", ["Umur 30-40an,", "malas nak bersiap,", "*tapi jeragat jelas nampak?"], "Mula dengan jaga asas",
      ["Jaga asas setiap hari:", "*bersih, lembap, SPF50+"], ["Konsisten itu kuncinya", "*Tekan beg kuning"]),
  9: ("terbukti3_soalan", ["Dah pakai krim siang,", "*perlu sunscreen lagi ke?"], "Jom tengok dalam set ni",
@@ -122,7 +122,7 @@ def build(k, segs):
     D = [len(s) / FPS for s in segs]; A = np.cumsum([0] + D); TOT = A[-1]
     hs = 74 if k == 6 else 64 if len(hook) == 2 else 56
     H_ = [label(x, hs) for x in hook]; SM = label(small, 50); T_ = [label(x, 60) for x in ("Dalam satu kotak", "*ada 4 langkah")]
-    M_ = [label(x, 60) for x in mid]; C_ = [label(cta[0], 84 if k == 6 else 60), label(cta[1], 66)]
+    M_ = [label(x, 76 if k in (6, 7) else 60) for x in mid]; C_ = [label(cta[0], 84 if k == 6 else 60), label(cta[1], 66)]
     out = OUT / f"{name}.mp4"
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-an",
         "-vf", "format=yuv420p", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
@@ -154,7 +154,7 @@ def build(k, segs):
                 put(fr, ARROW, 235, 1155, al); L = Image.new("RGBA", (52, 52)); ImageDraw.Draw(L).ellipse((3, 3, 48, 48), fill=YEL, outline=BLACK, width=4)
                 put(fr, L, 126, 1222, al)
         # Babak 3: ayat sebab
-        c = A[2]; slide(fr, M_[0], 200, t, c + .05, A[3], -1); slide(fr, M_[1], 298, t, c + .4, A[3], 1)
+        c = A[2]; slide(fr, M_[0], 200, t, c + .05, A[3], -1); slide(fr, M_[1], 318 if k in (6, 7) else 298, t, c + .4, A[3], 1)
         # Babak 4: CTA
         e = A[3]; slide(fr, C_[0], 1345, t, e + .1, 99, -1); slide(fr, C_[1], 1462, t, e + .5, 99, 1)
         if t > e + .9: put(fr, DOWN, 250, 1572 + 10 * np.sin((t - e) * 7), min(1, (t - e - .9) / .2))

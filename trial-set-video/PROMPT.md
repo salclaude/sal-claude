@@ -42,13 +42,13 @@ Kenal kulit sendiri dulu, baru pilih saiz besar. Set percubaan ni ada 4 langkah 
 #charmscosmeticskincare #charmslover #skinrefiningset #settrial #bijakbelanja
 
 **6 · PAYDAY: Gaji dah masuk?**
-Payday, jom upah diri! 💸 Tak perlu beli semua, mula dengan 4 langkah yang asas dulu. Semak harga payday di beg kuning 🛒
+Payday, jom upah diri! 💸 Ada voucher + free shipping 🚚 Mula dengan 4 langkah yang asas dulu. Claim di beg kuning 🛒
 #paydaysale #charmscosmeticskincare #charmslover #skinrefiningset #settrial
 
 ## 5 hook terbukti (poster "5 Hook Yang Menjadi"), disesuaikan untuk set trial
 
 **T1 · Weh, turun harga pulak harini!** (guna hanya bila promo betul-betul ada)
-Yang tunggu nak cuba CHARMS, ni masanya 💛 Satu kotak ada cleanser, toner, krim siang SPF50+ dan krim malam. Semak harga hari ini di beg kuning 🛒
+Yang tunggu nak cuba CHARMS, ni masanya 💛 Satu kotak ada cleanser, toner, krim siang SPF50+ dan krim malam. Hari ni ada voucher + free shipping 🚚 Claim voucher dulu, lepas tu tekan beg kuning 🛒
 #charmscosmeticskincare #charmslover #skinrefiningset #settrial #promohariini
 
 **T2 · Umur 30-40an, malas nak bersiap, tapi jeragat jelas nampak?**
