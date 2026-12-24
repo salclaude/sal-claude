@@ -1,7 +1,8 @@
 """VTT jualan CHARMS Hydra Fresh Tinted Moisturiser 5g (~21 s, senyap).
 Teks & kad gambar bahan masuk secara slide atas footage produk.
-Guna: python3 build.py <footage> <folder_output> <folder_font_Poppins> [hook 1-5]"""
-import subprocess, sys
+Guna: python3 build.py <footage> <folder_output> <folder_font_Poppins> [hook 1-5] [terapung]
+terapung = gambar bahan tanpa kad (latar lutsinar) + 3 lencana bulat (Halal, Dermatologist Tested, UTHM) sebaris di bawah ayat."""
+import math, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
@@ -45,6 +46,28 @@ def card(no, img, title, lines):
     for i, t in enumerate(lines): d.text((x, 256 + i * 52), t, font=F("SemiBold", 38), fill="#4A3820", anchor="lm")
     return shadow(im)
 
+def halo(im, r=5, op=255):
+    """Garis putih nipis keliling objek supaya jelas atas latar kuning."""
+    p = r + 4; big = Image.new("RGBA", (im.width + 2 * p, im.height + 2 * p)); big.alpha_composite(im, (p, p))
+    a = big.getchannel("A").filter(ImageFilter.MaxFilter(2 * r + 1)).filter(ImageFilter.GaussianBlur(1.2)).point(lambda v: v * op // 255)
+    out = Image.new("RGBA", big.size, (255, 255, 255, 0)); out.putalpha(a); out.alpha_composite(big); return out
+
+def fit(im, w, h):
+    k = min(w / im.width, h / im.height); return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+
+def float_img(img):
+    return shadow(halo(fit(Image.open(BAHAN / img.replace(".jpg", "_potong.png")).convert("RGBA"), 410, 360), 4), op=130)
+
+def float_txt(no, title, lines):
+    """Teks bahan terapung tanpa kad: hitam & merah bergaris putih."""
+    im = Image.new("RGBA", (570, 330)); d = ImageDraw.Draw(im); size = 80
+    while F("ExtraBold", size).getlength(title) > 530: size -= 2
+    kw = dict(anchor="lm", stroke_fill=WHITE)
+    d.text((14, 40), f"BAHAN {no}/4", font=F("ExtraBold", 40), fill=RED, stroke_width=7, **kw)
+    d.text((14, 122), title, font=F("ExtraBold", size), fill=BLACK, stroke_width=9, **kw)
+    for i, t in enumerate(lines): d.text((14, 208 + i * 58), t, font=F("Bold", 45), fill=BLACK, stroke_width=7, **kw)
+    return shadow(im)
+
 def button(text):
     f = F("ExtraBold", 60); w, h = int(f.getlength(text)) + 120, 130; im = Image.new("RGBA", (w, h)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, w - 1, h - 1), 65, fill=RED, outline=WHITE, width=7)
@@ -76,6 +99,9 @@ HK = int(sys.argv[4]) if len(sys.argv) > 4 else 1
 if HK in HOOKS:
     NAME += "_" + HOOKS[HK][0]
     for i, k in ((0, 1), (1, 2), (-1, 3)): SCENES[i] = (*SCENES[i][:2], HOOKS[HK][k])
+TERAPUNG = "terapung" in sys.argv[4:]
+if TERAPUNG: NAME += "_terapung"
+LOGO = ["halal.png", "dermatologist_tested.png", "uthm_clinically_tested.png"]
 CARDS = [
     (8.0, 9.9, "aloe.jpg", "Aloe Vera", ["Bantu kulit terasa", "lembap & segar"]),
     (9.9, 11.8, "olive.jpg", "Olive Oil", ["Bantu kulit terasa", "lembut & selesa"]),
@@ -90,7 +116,14 @@ for a, b, lines in SCENES:
     for i, (t, k) in enumerate(lines):
         im = plate(t, k); sprites.append((im, a + (0 if a == 0 and i == 0 else 0.05) + 0.16 * i, b, (W - im.width) // 2, y - 30, -1 if i % 2 else 1))
         y += im.height - 60 + 14
+    if TERAPUNG:  # lencana kecil sebaris, ikut kedudukan ayat setiap babak
+        for i, f in enumerate(LOGO):
+            im = shadow(fit(Image.open(BAHAN.parent / "logo" / f).convert("RGBA"), 116, 116), op=110)
+            sprites.append((im, a + 0.35 + 0.1 * i, b, W // 2 + (i - 1) * 134 - im.width // 2, y - 30 + 8, 1, 4))
 for n, (a, b, img, t, l) in enumerate(CARDS, 1):
+    if TERAPUNG:
+        im = float_img(img); sprites.append((im, a + 0.05, b, 255 - im.width // 2, 1340 - im.height // 2, -1, 9))
+        im = float_txt(n, t, l); sprites.append((im, a + 0.17, b, 470, 1340 - im.height // 2, 1, 0)); continue
     im = card(n, img, t, l); sprites.append((im, a + 0.05, b, (W - im.width) // 2, 1170 - 30, 1))
 im = button(CTA); sprites.append((im, 18.6, DUR, (W - im.width) // 2, 1300 - 30, 1))
 
@@ -118,8 +151,9 @@ def main():
     for n in range(round(DUR * FPS)):
         raw = dec.stdout.read(W * H * 3); last = raw if len(raw) == W * H * 3 else last
         t = n / FPS; fr = Image.frombytes("RGB", (W, H), last)
-        for im, a, b, x, y, side in sprites:
+        for i, (im, a, b, x, y, side, *bob) in enumerate(sprites):
             if a <= t < b or (t >= a and b == DUR):
+                y += round(bob[0] * math.sin(2.4 * t + i)) if bob else 0  # terapung naik turun perlahan
                 fr.paste(im, (int(xpos(t, a, b, x, im.width, side)), y), im)
         enc.stdin.write(fr.tobytes())
     enc.stdin.close(); dec.stdout.close(); dec.terminate()

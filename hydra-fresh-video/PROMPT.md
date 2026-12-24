@@ -91,3 +91,17 @@ Hashtag semua: #charmscosmeticskincare #charmslover #charmshalaljakim #hydrafres
 > BANYAK SANGAT SKINCARE, NAK MULA DARI MANA? 😅
 > Tak perlu beli semua sekali. Mula dengan yang penting dulu: protect. Hydra Fresh SPF50+ PA++++, cuba saiz 5g dulu.
 > Tekan beg kuning 🛒
+
+## Versi terapung (contoh: `CHARMS_Hydra_Fresh_5g_terapung`)
+
+Tambah pada prompt edit di atas, ganti bahagian KAD BAHAN:
+
+```
+BAHAN TERAPUNG: tiada kad, tiada latar putih. Gambar bahan dipotong (PNG lutsinar), garis putih nipis dan
+bayang lembut, di kiri bawah balang, bergerak naik turun perlahan. Di kanannya: "BAHAN 1/4" merah, nama bahan
+hitam ExtraBold, satu manfaat, semua bergaris putih. Gambar slide dari kiri, teks slide dari kanan.
+LENCANA: 3 bulatan kecil (116px) sebaris di tengah, terus di bawah ayat: Halal Malaysia, Dermatologist Tested,
+UTHM. Masuk satu-satu dari kanan, ikut kedudukan ayat setiap babak, jangan tutup balang.
+```
+
+Bina: `python3 build.py <footage.mp4> output <folder_font_Poppins> <hook 1-5> terapung`
