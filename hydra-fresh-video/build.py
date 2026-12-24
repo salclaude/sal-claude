@@ -1,6 +1,6 @@
 """VTT jualan CHARMS Hydra Fresh Tinted Moisturiser 5g (~21 s, senyap).
 Teks & kad gambar bahan masuk secara slide atas footage produk.
-Guna: python3 build.py <footage> <folder_output> <folder_font_Poppins>"""
+Guna: python3 build.py <footage> <folder_output> <folder_font_Poppins> [hook 1-5]"""
 import subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -58,6 +58,24 @@ SCENES = [  # (mula, tamat, [(teks, gaya)...]) ikut formula content CHARMS
     (15.6, 18.0, [("Terasa lembap. Ada SPF50+.", "main"), ("Nampak lebih sekata.", "main"), ("Halal  •  Dermatologically Tested", "acc")]),
     (18.0, DUR, [("Satu balang,", "big"), ("siap untuk keluar rumah", "main"), ("Saiz 5g, senang dibawa", "acc")]),
 ]
+HOOKS = {  # no: (nama fail, hook, masalah/ilmu, penutup); hook 1 = SCENES asal
+    2: ("hook2_spf_makeup", [("SPF dalam makeup,", "big"), ("cukup ke?", "big"), ("Jom faham bab ni dulu", "acc")],
+        [("Foundation ber-SPF15", "main"), ("bukan pengganti sunscreen", "acc")],
+        [("Protect dulu,", "big"), ("baru fikir yang lain", "main"), ("Mula dengan saiz 5g", "acc")]),
+    3: ("hook3_kecil_spf50", [("Sekecil ni,", "big"), ("ada SPF50+?", "big"), ("Tengok apa ada di dalam", "acc")],
+        [("Muat dalam handbag", "main"), ("Senang sapu semula di luar", "acc")],
+        [("Kecil saiznya,", "big"), ("mudah dibawa ke mana-mana", "main"), ("Hydra Fresh 5g", "acc")]),
+    4: ("hook4_natural", [("Nak nampak natural", "main"), ("tanpa makeup tebal?", "main"), ("Cuba tengok tekstur ni", "acc")],
+        [("Tint nipis semula jadi", "main"), ("Kulit masih nampak macam kulit", "acc")],
+        [("Ringkas.", "big"), ("Nampak kemas & natural", "main"), ("Hydra Fresh 5g", "acc")]),
+    5: ("hook5_mula_mana", [("Banyak sangat skincare,", "main"), ("nak mula dari mana?", "main"), ("Mula dengan yang penting dulu", "acc")],
+        [("Tak perlu beli semua", "main"), ("Langkah pertama: PROTECT", "acc")],
+        [("Mula dengan satu.", "big"), ("Ringkas untuk setiap pagi", "main"), ("Cuba saiz 5g dulu", "acc")]),
+}
+HK = int(sys.argv[4]) if len(sys.argv) > 4 else 1
+if HK in HOOKS:
+    NAME += "_" + HOOKS[HK][0]
+    for i, k in ((0, 1), (1, 2), (-1, 3)): SCENES[i] = (*SCENES[i][:2], HOOKS[HK][k])
 CARDS = [
     (8.0, 9.9, "aloe.jpg", "Aloe Vera", ["Bantu kulit terasa", "lembap & segar"]),
     (9.9, 11.8, "olive.jpg", "Olive Oil", ["Bantu kulit terasa", "lembut & selesa"]),

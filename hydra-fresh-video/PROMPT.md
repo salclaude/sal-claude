@@ -55,4 +55,39 @@ a glossy golden oil drop · small mounds of fine iron oxide mineral pigment powd
 
 ## Bina semula
 
-`python3 build.py <footage.mp4> output <folder_font_Poppins>`
+`python3 build.py <footage.mp4> output <folder_font_Poppins> [hook 1-5]`
+
+## Hook lain (`output/`)
+
+Guna prompt edit yang sama, tukar tiga babak ini sahaja:
+
+| Hook | 0.0-2.8 | 2.8-5.4 | 18.0-20.9 |
+|---|---|---|---|
+| 2 | SPF dalam makeup, cukup ke? / *Jom faham bab ni dulu* | Foundation ber-SPF15 / *bukan pengganti sunscreen* | Protect dulu, baru fikir yang lain / *Mula dengan saiz 5g* |
+| 3 | Sekecil ni, ada SPF50+? / *Tengok apa ada di dalam* | Muat dalam handbag / *Senang sapu semula di luar* | Kecil saiznya, mudah dibawa ke mana-mana / *Hydra Fresh 5g* |
+| 4 | Nak nampak natural tanpa makeup tebal? / *Cuba tengok tekstur ni* | Tint nipis semula jadi / *Kulit masih nampak macam kulit* | Ringkas. Nampak kemas & natural / *Hydra Fresh 5g* |
+| 5 | Banyak sangat skincare, nak mula dari mana? / *Mula dengan yang penting dulu* | Tak perlu beli semua / *Langkah pertama: PROTECT* | Mula dengan satu. Ringkas untuk setiap pagi / *Cuba saiz 5g dulu* |
+
+### Caption
+
+Hashtag semua: #charmscosmeticskincare #charmslover #charmshalaljakim #hydrafresh #tintedmoisturiser #sunscreenmalaysia
+
+**Hook 2**
+> SPF DALAM MAKEUP, CUKUP KE? 🤔
+> Foundation ber-SPF15 bukan pengganti sunscreen. Hydra Fresh CHARMS ada SPF50+ PA++++, dengan pelembap dan tint dalam satu balang. Sapu semula kalau lama di luar ya.
+> Tekan beg kuning 🛒
+
+**Hook 3**
+> SEKECIL NI, ADA SPF50+? ☀️
+> Hydra Fresh 5g muat dalam handbag, senang nak sapu semula bila di luar. Ada Aloe Vera, Olive Oil, Vitamin E dan Iron Oxides 🌿
+> Tekan beg kuning 🛒
+
+**Hook 4**
+> NAK NAMPAK NATURAL TANPA MAKEUP TEBAL? 🤍
+> Hydra Fresh CHARMS bagi tint nipis semula jadi, terasa lembap dan ada SPF50+ PA++++. Kulit masih nampak macam kulit.
+> Tekan beg kuning 🛒
+
+**Hook 5**
+> BANYAK SANGAT SKINCARE, NAK MULA DARI MANA? 😅
+> Tak perlu beli semua sekali. Mula dengan yang penting dulu: protect. Hydra Fresh SPF50+ PA++++, cuba saiz 5g dulu.
+> Tekan beg kuning 🛒
