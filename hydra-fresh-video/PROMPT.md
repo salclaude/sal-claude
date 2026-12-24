@@ -100,12 +100,12 @@ Tambah pada prompt edit di atas, ganti bahagian KAD BAHAN:
 BAHAN TERAPUNG: tiada kad, tiada latar putih. Gambar bahan dipotong (PNG lutsinar), garis putih nipis dan
 bayang lembut, di kiri bawah balang, bergerak naik turun perlahan. Di kanannya: "BAHAN 1/4" merah, nama bahan
 hitam ExtraBold, satu manfaat, semua bergaris putih. Gambar slide dari kiri, teks slide dari kanan.
-LENCANA: 3 bulatan kecil (116px) sebaris di tengah, terus di bawah ayat: Halal Malaysia, Dermatologist Tested,
-UTHM. Masuk satu-satu dari kanan, ikut kedudukan ayat setiap babak, jangan tutup balang.
+LENCANA: 3 logo kecil (tinggi 116px) sebaris di tengah, terus di bawah ayat: Halal Malaysia, Dermatologist Tested,
+logo rasmi UTHM (tanpa tulisan "Clinically Tested"). Masuk satu-satu dari kanan, ikut kedudukan ayat setiap babak, jangan tutup balang.
 ```
 
 Bina: `python3 build.py <footage.mp4> output <folder_font_Poppins> <hook 1-5> terapung`
 
 ## Turutan post selang-seli
 
-1. Hook 2 (frame) → 2. Hook 3 (terapung + logo) → 3. Hook 4 (frame) → 4. Hook 5 (terapung + logo)
+1. Hook 1 (terapung) → 2. Hook 2 (frame) → 3. Hook 3 (terapung) → 4. Hook 4 (frame) → 5. Hook 5 (terapung)

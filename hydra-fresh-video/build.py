@@ -1,7 +1,7 @@
 """VTT jualan CHARMS Hydra Fresh Tinted Moisturiser 5g (~21 s, senyap).
 Teks & kad gambar bahan masuk secara slide atas footage produk.
 Guna: python3 build.py <footage> <folder_output> <folder_font_Poppins> [hook 1-5] [terapung]
-terapung = gambar bahan tanpa kad (latar lutsinar) + 3 lencana bulat (Halal, Dermatologist Tested, UTHM) sebaris di bawah ayat."""
+terapung = gambar bahan tanpa kad (latar lutsinar) + 3 lencana (Halal, Dermatologist Tested, UTHM) sebaris di bawah ayat."""
 import math, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -101,7 +101,7 @@ if HK in HOOKS:
     for i, k in ((0, 1), (1, 2), (-1, 3)): SCENES[i] = (*SCENES[i][:2], HOOKS[HK][k])
 TERAPUNG = "terapung" in sys.argv[4:]
 if TERAPUNG: NAME += "_terapung"
-LOGO = ["halal.png", "dermatologist_tested.png", "uthm_clinically_tested.png"]
+LOGO = ["halal.png", "dermatologist_tested.png", "uthm.png"]
 CARDS = [
     (8.0, 9.9, "aloe.jpg", "Aloe Vera", ["Bantu kulit terasa", "lembap & segar"]),
     (9.9, 11.8, "olive.jpg", "Olive Oil", ["Bantu kulit terasa", "lembut & selesa"]),
@@ -117,9 +117,10 @@ for a, b, lines in SCENES:
         im = plate(t, k); sprites.append((im, a + (0 if a == 0 and i == 0 else 0.05) + 0.16 * i, b, (W - im.width) // 2, y - 30, -1 if i % 2 else 1))
         y += im.height - 60 + 14
     if TERAPUNG:  # lencana kecil sebaris, ikut kedudukan ayat setiap babak
-        for i, f in enumerate(LOGO):
-            im = shadow(fit(Image.open(BAHAN.parent / "logo" / f).convert("RGBA"), 116, 116), op=110)
-            sprites.append((im, a + 0.35 + 0.1 * i, b, W // 2 + (i - 1) * 134 - im.width // 2, y - 30 + 8, 1, 4))
+        ims = [fit(Image.open(BAHAN.parent / "logo" / f).convert("RGBA"), 240, 116) for f in LOGO]
+        lx = (W - sum(i.width for i in ims) - 18 * (len(ims) - 1)) // 2
+        for i, im in enumerate(ims):
+            sprites.append((shadow(im, op=110), a + 0.35 + 0.1 * i, b, lx - 30, y - 30 + 8, 1, 4)); lx += im.width + 18
 for n, (a, b, img, t, l) in enumerate(CARDS, 1):
     if TERAPUNG:
         im = float_img(img); sprites.append((im, a + 0.05, b, 255 - im.width // 2, 1340 - im.height // 2, -1, 9))
