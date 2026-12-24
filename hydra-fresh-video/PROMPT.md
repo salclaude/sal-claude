@@ -105,3 +105,7 @@ UTHM. Masuk satu-satu dari kanan, ikut kedudukan ayat setiap babak, jangan tutup
 ```
 
 Bina: `python3 build.py <footage.mp4> output <folder_font_Poppins> <hook 1-5> terapung`
+
+## Turutan post selang-seli
+
+1. Hook 2 (frame) → 2. Hook 3 (terapung + logo) → 3. Hook 4 (frame) → 4. Hook 5 (terapung + logo)
