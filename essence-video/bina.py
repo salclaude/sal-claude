@@ -7,7 +7,7 @@ WK, V3, V4, OUT = sys.argv[1:5]
 W, H, FPS = 1080, 1920, 30
 NAME = "CHARMS_Hydrating_Essence_gabung"
 # id, tempoh, [(sumber, mula, tempoh)], zum mula->akhir, pusat (x,y 0-1)
-C1, C2 = f"{WK}/c1.mp4", f"{WK}/c2.mp4"
+C1, C2, C5 = f"{WK}/c1.mp4", f"{WK}/c2.mp4", f"{WK}/c5.mp4"
 SC = [
  ("A", 3.0, [(C1, 0.0, 3.0)], (1.06, 1.12), (.45, .53)),
  ("B", 2.8, [(f"{WK}/slowB.mp4", 0.0, 2.8)], (1.08, 1.16), (.42, .60)),
@@ -28,14 +28,17 @@ VT = {"A": "Kulit rasa dehidrasi?\nAPA LANGKAH YANG KURANG?", "B": "Muka berminy
 # 6 versi hook + gaya tulisan sendiri (hook.json, grafik.js). "0" = versi utama emas
 HD = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hook.json"), encoding="utf-8"))
 A0, VT0 = SC[0], dict(VT)
-OPEN = {"1": ([(C1, 0.0, 3.0)], (1.06, 1.12), (.45, .53), "A"), "2": ([(C1, 10.4, 3.0)], (1.05, 1.12), (.5, .5), "A"),
+OPEN = {"1": ([(C1, 0.0, 3.0)], (1.06, 1.12), (.45, .53), "A"), "2": ([(C5, 0.0, 3.0)], (1.03, 1.09), (.5, .5), "A"),
     "3": ([(C1, 1.2, 3.0)], (1.12, 1.20), (.35, .5), "A"), "4": ([(V4, 2.2, 3.0)], (1.12, 1.24), (.52, .45), "A"),
     "5": ([(V3, 0.0, 1.9), (V3, 13.85, 1.05)], (1.02, 1.08), (.5, .35), "J"), "6": ([(C2, 5.0, 3.0)], (1.04, 1.12), (.5, .4), "D")}
+# hook 2 guna footage video 5 untuk semua babak Kak Sally (B & I juga)
+B0, I0 = SC[1], SC[8]
+B5 = ("B", 2.8, [(C5, 5.4, 2.8)], (1.05, 1.11), (.5, .5)); I5 = ("I", 2.8, [(C5, 11.4, 2.8)], (1.03, 1.09), (.5, .5))
 VERS = os.environ.get("VERSI", "0,1,2,3,4,5,6").split(",")
 HK = "0"; GA = "A"; CV = (8, 2.7)
 def use(h):
     global HK, NAME, GA, CV
-    HK = h; GA = "A"; CV = (8, 2.7); SC[0] = A0; VT.clear(); VT.update(VT0); NAME = "CHARMS_Hydrating_Essence_gabung"
+    HK = h; GA = "A"; CV = (8, 2.7); SC[0] = A0; SC[1], SC[8] = (B5, I5) if h == "2" else (B0, I0); VT.clear(); VT.update(VT0); NAME = "CHARMS_Hydrating_Essence_gabung"
     if h == "0": return
     d = HD[h]; NAME = f"CHARMS_Hydrating_Essence_{d['nama']}"; src, z, c, GA = OPEN[h]; SC[0] = ("A", 3.0, src, z, c)
     pl = lambda x: html.unescape(re.sub(r"<[^>]+>", "", x.replace("<br>", " ")))
@@ -86,9 +89,9 @@ yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]; xx = np.linspace(-1, 1, W,
 TOPG = np.clip(1 - yy / .36, 0, 1) ** .8 * .48; BOTG = np.clip((yy - .52) / .2, 0, 1) * .5
 VIG = np.clip((xx ** 2 * .5 + ((yy - .5) * 2) ** 2 * .5) - .45, 0, 1) * .35
 def shade(k):
-    key = (k, HK if k == "A" else 0)
+    key = (k, HK if k in "ABI" else 0)
     if key not in cache.setdefault("sh", {}):
-        a = 1 - (1 - TOPG * (1.6 if k == "A" and HK in ("4", "6") else 1)) * (1 - VIG) * (1 - (BOTG if k in "BCDEJ" else 0))
+        a = 1 - (1 - TOPG * (1.6 if (k == "A" and HK in ("4", "6")) or (HK == "2" and k in "ABI") else 1)) * (1 - VIG) * (1 - (BOTG if k in "BCDEJ" else 0))
         cache["sh"][key] = (1 - np.clip(a, 0, .75))[..., None].repeat(3, 2)
     return cache["sh"][key]
 
@@ -168,10 +171,10 @@ def back(i, u):
 
 def frames(n):
     """Latar dikira sekali dan dikongsi semua versi, kecuali babak hook."""
-    i, u = scene(n); own = i == 0 or (i == 1 and u < X); sh = None
+    i, u = scene(n); sh = None
     for h in VERS:
-        use(h)
-        if own: o = back(i, u)
+        use(h); mine = (0, 1, 8) if h == "2" else (0,)
+        if i in mine or (u < X and i - 1 in mine): o = back(i, u)
         else:
             if sh is None: sh = back(i, u)
             o = sh.copy()

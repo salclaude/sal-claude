@@ -33,7 +33,7 @@ Fakta bahan dan "100% Vegan • Plant Based" diambil daripada kotak dalam video 
 | # | Hook | Gaya tulisan | Caption (tambah 5 hashtag di atas) |
 |---|---|---|---|
 | 1 | Dah pakai serum, tapi kulit masih kering? | Montserrat, putih + kuning, garis hitam | Serum dah ada, hidrasi dah cukup ke? 💧 Cuba tambah Concentrated Hydrating Essence sebelum serum. Tekan beg kuning 🛒 |
-| 2 | Umur 30-an ke atas? Kulit rasa makin kering? | Playfair, putih + pink, garis maroon | Bila usia meningkat, kulit lebih mudah rasa kering 🌸 Hydrating Essence dengan 2% Nano HA bantu kulit terasa lembap. Checkout di beg kuning 🛒 |
+| 2 (footage video 5) | Umur 30-an ke atas? Kulit rasa makin kering? | Playfair, putih + pink, garis maroon | Bila usia meningkat, kulit lebih mudah rasa kering 🌸 Hydrating Essence dengan 2% Nano HA bantu kulit terasa lembap. Checkout di beg kuning 🛒 |
 | 3 | Foundation pecah? Cuba semak hidrasi kulit | Poppins, hitam + merah, garis putih | Mungkin bukan sebab foundation, tapi kulit yang dehidrasi ✨ Lembapkan kulit dulu, baru solek. Tekan beg kuning 🛒 |
 | 4 | Apa itu 2% Nano Hyaluronic Acid? | Anton, putih + aqua, garis biru gelap | Bahan hidrasi yang bantu kulit terasa lembap 💧 Jom kenal 3 bahan dalam Hydrating Essence. Tekan beg kuning 🛒 |
 | 5 | Sebelum beli skincare, baca kotak dulu! | Kotak putih + merah | Jangan tengok iklan saja, kenal bahannya dulu 🔍 2% Nano HA, Vitamin B5 dan LEANOR™. Checkout di beg kuning 🛒 |
@@ -65,6 +65,7 @@ Keluarkan juga .vtt, cover dan 3 slide PNG.
 npm i @fontsource/cinzel @fontsource/cormorant-garamond @fontsource/great-vibes @fontsource/montserrat
 pip install opencv-python-headless numpy
 python3 bersih.py <video1> <video2> <folder_kerja>
+python3 bersih5.py <video5> <video2> <folder_kerja>
 node grafik.js node_modules/@fontsource <folder_kerja>
 python3 bina.py <folder_kerja> <video3> <video4> output   # VERSI=1,3 untuk versi tertentu; 0 = versi emas
 ```
