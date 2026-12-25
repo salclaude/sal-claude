@@ -1,9 +1,9 @@
 """CHARMS Hydra Fresh Tinted Moisturiser: gabung video 2 (Kak Sally) + video 3 (balang) + foto kotak + slide bahan.
-Guna: python3 build.py <video2> <video3> <foto_kotak> <folder_output> <folder_font_poppins>"""
+Guna: python3 build.py <video2> <video3> <foto_kotak> <video_3_saiz> <folder_output> <folder_font_poppins>"""
 import subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
-V2, V3, BOX, OUT, FD = map(Path, sys.argv[1:6])
+V2, V3, BOX, V4, OUT, FD = map(Path, sys.argv[1:7])
 HERE = Path(__file__).parent; OUT.mkdir(parents=True, exist_ok=True); OV = Path(tempfile.mkdtemp())
 W, H = 1080, 1920
 INK, RED, GOLD = "#1B1713", "#D6203A", "#B8924A"
@@ -72,8 +72,9 @@ C += [
  (13.8, 16.2, bahan("b2", 2, "olive_oil.png", "Olive Oil", "Bantu kunci kelembapan,", "kulit terasa lembut"), "BAHAN 2/3: Olive Oil\nBantu kunci kelembapan, kulit terasa lembut"),
  (16.2, 18.6, bahan("b3", 3, "vitamin_e.png", "Vitamin E", "Antioksidan, bantu", "jaga kulit dari kekeringan"), "BAHAN 3/3: Vitamin E\nAntioksidan, bantu jaga kulit dari kekeringan"),
  (18.6, 20.8, center("box", [("Protect • Nourish • Hydrate", X, 56, INK), ("SPF50+ PA++++", X, 70, RED), ("Dermatologically Tested", B, 48, INK)], 1229, 1650), "Protect • Nourish • Hydrate\nSPF50+ PA++++\nDermatologically Tested"),
- (20.8, 23.4, center("cta", [("Nak cuba?", X, 72, INK), ("Tekan beg kuning!", X, 84, RED), ("Saiz 30g, untuk rutin harian", B, 46, INK)]), "Nak cuba? Tekan beg kuning!\nSaiz 30g, untuk rutin harian")]
-TOT = 23.4
+ (20.8, 23.4, center("saiz", [("Ada 3 saiz", X, 100, INK), ("Boleh pilih!", X, 92, RED)], 140, 440), "Ada 3 saiz\nBoleh pilih!"),
+ (23.4, 26.0, center("cta", [("Nak cuba?", X, 72, INK), ("Tekan beg kuning!", X, 84, RED), ("Yang saya pegang: saiz 30g", B, 46, INK)]), "Nak cuba? Tekan beg kuning!\nYang saya pegang: saiz 30g")]
+TOT = 26.0
 # foto kotak -> latar penuh 9:16 (luruskan EXIF, crop)
 bx = ImageOps.exif_transpose(Image.open(BOX)).convert("RGB")
 ph = bx.resize((W, round(W * bx.height / bx.width)), Image.LANCZOS); mk = Image.new("L", ph.size, 255); md = ImageDraw.Draw(mk)
@@ -92,17 +93,18 @@ fc = [f"[0:v]trim=4.6:13.8,setpts=PTS-STARTPTS,{DL('a')},hflip,{V},{G2},{SH},for
       f"[1:v]split[x][y];[x]trim=5.4:14.8,setpts=PTS-STARTPTS,{DL('b')},{V},{G3},{SH},format=yuv420p[b]",
       f"[y]trim=12.3:14.9,setpts=PTS-STARTPTS,{DL('c')},{V},{G3},{SH},format=yuv420p[c]",
       f"[2:v]zoompan=z='1+0.07*on/66':x='iw/2-iw/zoom/2':y='ih*0.71-ih*0.71/zoom':d=1:s={W}x{H}:fps=30,trim=duration=2.2,eq=brightness=0.04,setsar=1,format=yuv420p[k]",
-      "[a][b][k][c]concat=n=4:v=1:a=0[v0]"]
-inp = ["-i", V2, "-i", V3, "-loop", "1", "-framerate", "30", "-t", "2.2", "-i", OV / "bx.png"]; last = "v0"
+      f"[3:v]trim=2.6:5.3,setpts=PTS-STARTPTS,fps=30,scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},setsar=1,{SH},trim=duration=2.6,format=yuv420p[z]",
+      "[a][b][k][z][c]concat=n=5:v=1:a=0[v0]"]
+inp = ["-i", V2, "-i", V3, "-loop", "1", "-framerate", "30", "-t", "2.2", "-i", OV / "bx.png", "-i", V4]; last = "v0"
 for q, (a, b, p, _) in enumerate(C):
     inp += ["-framerate", "30", "-i", p]; L = b - a
     anim = not p.name.startswith("p") or p.name in ("p1.png", "prod.png")
     fade = f",fade=in:st=0:d=0.2:alpha=1" if anim else ""
     y = f"'if(lt(t,{a}+0.3),70*pow(1-(t-{a})/0.3,2),0)'" if anim else "0"
-    fc.append(f"[{q+3}:v]format=rgba,loop=-1:1,trim=duration={L:.3f}{fade},setpts=PTS+{a}/TB[o{q}];[{last}][o{q}]overlay=0:{y}:eof_action=pass:enable='gte(t,{a})*lt(t,{b})'[w{q}]"); last = f"w{q}"
+    fc.append(f"[{q+4}:v]format=rgba,loop=-1:1,trim=duration={L:.3f}{fade},setpts=PTS+{a}/TB[o{q}];[{last}][o{q}]overlay=0:{y}:eof_action=pass:enable='gte(t,{a})*lt(t,{b})'[w{q}]"); last = f"w{q}"
 fc.append(f"[{last}]format=yuv420p[v]")
-# Muzik asal video 2, disambung pada titik ulangan (8.22s) supaya tak terputus
-fc.append(f"[0:a]asplit[m][n];[m]atrim=0:13.6,asetpts=PTS-STARTPTS[m1];[n]atrim=5.33:15,asetpts=PTS-STARTPTS,apad[n1];[m1][n1]acrossfade=d=0.05,atrim=0:{TOT},afade=out:st={TOT-1}:d=1[au]")
+# Muzik asal video 2, disambung pada titik ulangan (8.199s) supaya tak terputus
+fc.append(f"[0:a]aresample=44100,aloop=loop=2:size=361590:start=198450,atrim=0:{TOT},afade=out:st={TOT-1}:d=1[au]")
 N = "CHARMS_Tinted_Moisturiser_jeragat_bahan"; mp4 = OUT / f"{N}.mp4"
 subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, inp), "-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[au]", "-t", str(TOT),
   "-c:v", "libx264", "-crf", "19", "-preset", "faster", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(mp4)], check=True)
