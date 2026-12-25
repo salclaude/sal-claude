@@ -30,12 +30,12 @@ Tekan beg kuning 🛒
 Gabungkan Video A (wanita bertudung pegang balang) dan Video B (close-up balang, latar daun hijau)
 menjadi satu video TikTok 9:16, 1080x1920, ~23 saat. Kekalkan wajah asal, warna semula jadi dan cerah lembut.
 Cerminkan semula Video A supaya label CHARMS boleh dibaca.
-Semua teks dalam kad krim #FFFCF3, bingkai emas nipis #B8924A, sudut bulat, di bahagian bawah;
+Semua teks terapung di bahagian bawah, tiada kad atau latar; garis tepi putih + cahaya putih lembut;
 jangan tutup muka atau label produk. Font Poppins: tajuk ExtraBold hitam #1B1713, kata kunci merah #D6203A.
 Urutan: hook jeragat -> 4 punca satu demi satu -> jangan skip sunscreen -> produk SPF50+ PA++++ ->
 3 slide bahan (gambar bulat kecil di kiri: Aloe Vera, Olive Oil, Vitamin E; label merah "BAHAN 1/3";
 manfaat di kanan) -> foto kotak -> CTA "Tekan beg kuning!".
-Kad naik lembut + fade 0.3s. Ayat lembut ("bantu", "terasa"), tiada dakwaan merawat jeragat.
+Teks naik lembut + fade 0.3s. Ayat lembut ("bantu", "terasa"), tiada dakwaan merawat jeragat.
 ```
 
 ## Prompt gambar bahan

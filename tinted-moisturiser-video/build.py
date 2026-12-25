@@ -6,19 +6,27 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 V2, V3, BOX, OUT, FD = map(Path, sys.argv[1:6])
 HERE = Path(__file__).parent; OUT.mkdir(parents=True, exist_ok=True); OV = Path(tempfile.mkdtemp())
 W, H = 1080, 1920
-INK, RED, GOLD, CREAM, LEMON = "#1B1713", "#D6203A", "#B8924A", (255, 252, 243, 255), "#F3E45C"
+INK, RED, GOLD = "#1B1713", "#D6203A", "#B8924A"
 def F(n, s):
     return ImageFont.truetype(str(next(FD.rglob(f"*{n}.ttf"))), s)
 X, B, S = "800ExtraBold", "700Bold", "600SemiBold"
-CX0, CX1 = 50, 1030  # tepi kad
 
+class Terapung:
+    """Teks terapung: garis tepi putih + cahaya putih lembut di belakang (tiada kad)."""
+    def __init__(self, im): self.d = ImageDraw.Draw(im); self.g = Image.new("L", (W, H)); self.gd = ImageDraw.Draw(self.g)
+    def __getattr__(self, k): return getattr(self.d, k)
+    def text(self, xy, t, font, fill, anchor):
+        if fill == "white": return self.d.text(xy, t, font=font, fill=fill, anchor=anchor)
+        st = max(5, round(font.size * 0.11))
+        self.gd.text(xy, t, font=font, fill=255, anchor=anchor, stroke_width=st + 8, stroke_fill=255)
+        self.d.text(xy, t, font=font, fill=fill, anchor=anchor, stroke_width=st, stroke_fill="white")
 def card(y0, y1):
-    sh = Image.new("RGBA", (W, H)); ImageDraw.Draw(sh).rounded_rectangle((CX0, y0 + 12, CX1, y1 + 14), 48, fill=(30, 20, 10, 120))
-    im = sh.filter(ImageFilter.GaussianBlur(16)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((CX0, y0, CX1, y1), 48, fill=CREAM)
-    d.rounded_rectangle((CX0 + 14, y0 + 14, CX1 - 14, y1 - 14), 36, outline=GOLD, width=3)
-    return im, d
-def save(im, n): p = OV / f"{n}.png"; im.save(p); return p
+    im = Image.new("RGBA", (W, H)); d = Terapung(im); im.info["t"] = d; return im, d
+def save(im, n):
+    g = im.info["t"].g.filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.8))
+    bg = Image.new("RGBA", (W, H), (255, 255, 255, 0)); bg.putalpha(g)
+    if n == "box": ImageDraw.Draw(g).rectangle((440, 1338, 860, 1392), fill=255); bg.putalpha(g.filter(ImageFilter.GaussianBlur(5)))
+    p = OV / f"{n}.png"; Image.alpha_composite(bg, im).save(p); return p
 def fit(d, t, n, s, w):
     while d.textlength(t, font=F(n, s)) > w: s -= 2
     return F(n, s)
@@ -42,43 +50,48 @@ def bahan(n, k, img, title, l1, l2):
     tx = 415; pill(d, tx, 1345, f"BAHAN {k}/3", 28)
     d.text((tx, 1457), title, font=fit(d, title, X, 64, 570), fill=INK, anchor="lm")
     d.line((tx, 1504, tx + 130, 1504), fill=GOLD, width=5)
-    for j, t in enumerate((l1, l2)): d.text((tx, 1543 + j * 48), t, font=fit(d, t, S, 37, 570), fill=INK, anchor="lm")
+    for j, t in enumerate((l1, l2)): d.text((tx, 1543 + j * 48), t, font=fit(d, t, B, 40, 590), fill=INK, anchor="lm")
     return save(im, n)
 def punca(j, items):
     """Senarai punca jeragat: item masuk satu demi satu."""
     im, d = card(1150, 1650)
-    d.text((W / 2, 1218), "Antara punca jeragat:", font=F(X, 50), fill=INK, anchor="mm")
+    d.text((W / 2, 1218), "Antara punca jeragat:", font=F(X, 58), fill=INK, anchor="mm")
     for q, t in enumerate(items[:j]):
         y = 1310 + q * 80; d.ellipse((112, y - 27, 166, y + 27), fill=RED)
         d.text((139, y), str(q + 1), font=F(X, 32), fill="white", anchor="mm")
-        d.text((192, y), t, font=fit(d, t, B, 42, 780), fill=INK, anchor="lm")
+        d.text((192, y), t, font=fit(d, t, X, 46, 800), fill=INK, anchor="lm")
     return save(im, f"p{j}")
 P = ["Terdedah pada sinar UV", "Perubahan hormon, cth. hamil", "Skincare bahan berbahaya", "Kesan sampingan ubat tertentu"]
 C = [  # (mula, tamat, png, teks VTT)
- (0.0, 2.6, center("hook", [("Kulit mudah", X, 76, INK), ("berjeragat?", X, 88, RED), ("Mungkin ini puncanya", S, 44, INK)]), "Kulit mudah berjeragat?\nMungkin ini puncanya")]
+ (0.0, 2.6, center("hook", [("Kulit mudah", X, 76, INK), ("berjeragat?", X, 88, RED), ("Mungkin ini puncanya", B, 48, INK)]), "Kulit mudah berjeragat?\nMungkin ini puncanya")]
 for j in range(4): C.append((2.6 + j * 0.9, 3.5 + j * 0.9 if j < 3 else 7.0, punca(j + 1, P), f"Antara punca jeragat:\n{j+1}. {P[j]}"))
 C += [
- (7.0, 9.2, center("uv", [("Jangan skip", X, 72, INK), ("sunscreen!", X, 84, RED), ("Lindungi kulit dari UV setiap hari", S, 44, INK)]), "Jangan skip sunscreen!\nLindungi kulit dari UV setiap hari"),
- (9.2, 11.4, center("prod", [("Hydra Fresh Tinted Moisturiser", X, 60, INK), ("SPF50+ PA++++", X, 78, RED), ("Lembap + tint + lindungan UV", S, 42, INK)], tag="CHARMS"), "CHARMS Hydra Fresh Tinted Moisturiser\nSPF50+ PA++++\nLembap + tint + lindungan UV"),
+ (7.0, 9.2, center("uv", [("Jangan skip", X, 72, INK), ("sunscreen!", X, 84, RED), ("Lindungi kulit dari UV setiap hari", B, 48, INK)]), "Jangan skip sunscreen!\nLindungi kulit dari UV setiap hari"),
+ (9.2, 11.4, center("prod", [("Hydra Fresh Tinted Moisturiser", X, 60, INK), ("SPF50+ PA++++", X, 78, RED), ("Lembap + tint + lindungan UV", B, 46, INK)], tag="CHARMS"), "CHARMS Hydra Fresh Tinted Moisturiser\nSPF50+ PA++++\nLembap + tint + lindungan UV"),
  (11.4, 13.8, bahan("b1", 1, "aloe_vera.png", "Aloe Vera", "Bantu melembapkan &", "beri rasa segar pada kulit"), "BAHAN 1/3: Aloe Vera (organik)\nBantu melembapkan & beri rasa segar pada kulit"),
  (13.8, 16.2, bahan("b2", 2, "olive_oil.png", "Olive Oil", "Bantu kunci kelembapan,", "kulit terasa lembut"), "BAHAN 2/3: Olive Oil\nBantu kunci kelembapan, kulit terasa lembut"),
  (16.2, 18.6, bahan("b3", 3, "vitamin_e.png", "Vitamin E", "Antioksidan, bantu", "jaga kulit dari kekeringan"), "BAHAN 3/3: Vitamin E\nAntioksidan, bantu jaga kulit dari kekeringan"),
- (18.6, 20.8, center("box", [("Protect • Nourish • Hydrate", X, 56, INK), ("SPF50+ PA++++", X, 70, RED), ("Dermatologically Tested", S, 44, INK)], 1370, 1650), "Protect • Nourish • Hydrate\nSPF50+ PA++++\nDermatologically Tested"),
- (20.8, 23.4, center("cta", [("Nak cuba?", X, 72, INK), ("Tekan beg kuning!", X, 84, RED), ("Saiz 5g, senang bawa ke mana-mana", S, 42, INK)]), "Nak cuba? Tekan beg kuning!\nSaiz 5g, senang bawa ke mana-mana")]
+ (18.6, 20.8, center("box", [("Protect • Nourish • Hydrate", X, 56, INK), ("SPF50+ PA++++", X, 70, RED), ("Dermatologically Tested", B, 48, INK)], 1229, 1650), "Protect • Nourish • Hydrate\nSPF50+ PA++++\nDermatologically Tested"),
+ (20.8, 23.4, center("cta", [("Nak cuba?", X, 72, INK), ("Tekan beg kuning!", X, 84, RED), ("Saiz 30g, untuk rutin harian", B, 46, INK)]), "Nak cuba? Tekan beg kuning!\nSaiz 30g, untuk rutin harian")]
 TOT = 23.4
 # foto kotak -> latar penuh 9:16 (luruskan EXIF, crop)
 bx = ImageOps.exif_transpose(Image.open(BOX)).convert("RGB")
-bg = ImageOps.fit(bx, (W, H)).filter(ImageFilter.GaussianBlur(60))
 ph = bx.resize((W, round(W * bx.height / bx.width)), Image.LANCZOS); mk = Image.new("L", ph.size, 255); md = ImageDraw.Draw(mk)
 for q in range(160): md.line((0, ph.height - 1 - q, W, ph.height - 1 - q), fill=int(255 * q / 160)); md.line((0, q, W, q), fill=int(255 * q / 160))
-bg.paste(ph, (0, 60), mk); bg.resize((W * 2, H * 2), Image.LANCZOS).save(OV / "bx.png")
+bg = ph.crop((0, 0, W, 90)).filter(ImageFilter.GaussianBlur(30)).resize((W, H))  # sambung latar gelap asal ke atas
+bg.paste(ph, (0, 434), mk)  # tulisan '5 G' pada kotak sampel duduk di belakang teks (produk dijual 30g)
+bg.resize((W * 2, H * 2), Image.LANCZOS).save(OV / "bx.png")
 G2 = "eq=brightness=0.035:contrast=1.04:saturation=1.03"; G3 = "eq=brightness=0.02:contrast=1.05:saturation=1.04"
-DL = "delogo=x=424:y=716:w=114:h=96"; SH = "unsharp=5:5:0.5"; V = f"scale={W}:{H}:flags=lanczos,setsar=1,fps=30"
+
+# Tera air TikTok: tampal dengan corak kain/daun dari bawahnya (tepi lembut), bukan kabur
+mk = Image.new("L", (124, 116), 0); ImageDraw.Draw(mk).rectangle((10, 10, 124, 105), fill=255); mk.filter(ImageFilter.GaussianBlur(4)).save(OV / "mk.png")
+DL = lambda k: f"split[g{k}][h{k}];[h{k}]crop=124:116:416:826[i{k}];movie={OV / 'mk.png'},format=gray,loop=-1:1[j{k}];[i{k}][j{k}]alphamerge[l{k}];[g{k}][l{k}]overlay=416:706:shortest=1"
+SH = "unsharp=5:5:0.5"; V = f"scale={W}:{H}:flags=lanczos,setsar=1,fps=30"
 # V2 dicermin balik supaya label CHARMS boleh dibaca. Segmen mula selepas 4.6s (tera air TikTok duduk di bawah kad).
-fc = [f"[0:v]trim=4.6:13.8,setpts=PTS-STARTPTS,{DL},hflip,{V},{G2},{SH},format=yuv420p[a]",
-      f"[1:v]split[x][y];[x]trim=5.4:14.8,setpts=PTS-STARTPTS,{DL},{V},{G3},{SH},format=yuv420p[b]",
-      f"[y]trim=12.3:14.9,setpts=PTS-STARTPTS,{DL},{V},{G3},{SH},format=yuv420p[c]",
-      f"[2:v]zoompan=z='1+0.07*on/66':x='iw/2-iw/zoom/2':y='ih*0.4-ih*0.4/zoom':d=1:s={W}x{H}:fps=30,trim=duration=2.2,eq=brightness=0.04,setsar=1,format=yuv420p[k]",
+fc = [f"[0:v]trim=4.6:13.8,setpts=PTS-STARTPTS,{DL('a')},hflip,{V},{G2},{SH},format=yuv420p[a]",
+      f"[1:v]split[x][y];[x]trim=5.4:14.8,setpts=PTS-STARTPTS,{DL('b')},{V},{G3},{SH},format=yuv420p[b]",
+      f"[y]trim=12.3:14.9,setpts=PTS-STARTPTS,{DL('c')},{V},{G3},{SH},format=yuv420p[c]",
+      f"[2:v]zoompan=z='1+0.07*on/66':x='iw/2-iw/zoom/2':y='ih*0.71-ih*0.71/zoom':d=1:s={W}x{H}:fps=30,trim=duration=2.2,eq=brightness=0.04,setsar=1,format=yuv420p[k]",
       "[a][b][k][c]concat=n=4:v=1:a=0[v0]"]
 inp = ["-i", V2, "-i", V3, "-loop", "1", "-framerate", "30", "-t", "2.2", "-i", OV / "bx.png"]; last = "v0"
 for q, (a, b, p, _) in enumerate(C):
