@@ -41,3 +41,16 @@ Beli 2 Intelligence Serum, percuma Advance Night Spa 5g 🎁 Sementara stok masi
 Ada soalan pasal kulit kering atau kusam? Tanya saya dalam LIVE 🤍
 Tekan gambar profil saya untuk masuk.
 #charmscosmeticskincare #charmslover #intelligenceserum #tiktoklive #skincaremakmak
+
+## Sally: 5 bahan berpusing
+Mak-mak, kulit kering, kusam, nampak berjeragat? Sibuk urus semua orang sampai kulit sendiri terabai 🥹
+Intelligence Serum ada 5 bahan utama dalam 1 botol: Niacinamide, Probiotik, Vitamin C, Ekstrak Tangerin & Prebiotik 🍊
+Saya sapu selepas essence. Hasil berbeza ikut kulit, kena konsisten 🤍
+Tekan beg kuning 🛒
+#charmscosmeticskincare #charmslover #intelligenceserum #skincaremakmak #kulitkusam
+
+## Botol: 5 bahan dalam 1 botol
+Mak-mak, kenal dulu apa ada dalam serum ni 👀
+5 bahan utama dalam 1 botol: Niacinamide, Probiotik, Vitamin C, Ekstrak Tangerin & Prebiotik 🍊
+Jaga keluarga, jaga kulit sendiri juga 🤍 Tekan beg kuning 🛒
+#charmscosmeticskincare #charmslover #intelligenceserum #skincaremakmak #kulitkering
