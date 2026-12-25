@@ -1,9 +1,11 @@
 import sys,subprocess
 from comp import *
 V=sys.argv[1]; D,N,OUT={'s':('fs',850,'Sally'),'b':('fb',448,'Botol')}[V]
-LG=pre(cv2.imread(S+'logos.png',-1)); K=1080/464
+T_=N/30; LG=pre(cv2.imread(S+'logos.png',-1)); K=1080/464
+from ayat import Y,CTA
+SP=[sphere(x[2]) for x in INGT]
 if V=='s':
-    SP=[sphere(x[2]) for x in INGT]; NM=['Niacinamide','Probiotik','Vitamin C','Tangerin','Prebiotik']
+    NM=['Niacinamide','Probiotik','Vitamin C','Tangerin','Prebiotik']
     def lab(t):
         im=Image.new('RGBA',(260,60)); sh=im.copy(); f=ft('SemiBold',22)
         ImageDraw.Draw(sh).text((130,32),t,font=f,fill=(20,8,0,255),anchor='mm',stroke_width=4,stroke_fill=(20,8,0,230)); ImageDraw.Draw(im).text((130,30),t,font=f,fill=(255,236,190),anchor='mm')
@@ -14,6 +16,23 @@ if V=='s':
         r=cv2.imread(S+f'ma/{i:04d}.png',0)[285:325].mean(0)>128; z=np.flatnonzero(r[60:200]); e.append(60+z[0] if len(z) else 120)
     e=np.array(e,float); p=np.pad(e,20,'edge'); e=np.array([np.median(p[i:i+41]) for i in range(N)]); p=np.pad(e,60,'edge'); k=np.exp(-.5*(np.arange(-60,61)/18)**2); HX=np.convolve(p,k/k.sum(),'valid')+66
 ET=[0,1,2,2.8,11.3,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,29]; EX=[551,680,568,1200,1200,608,625,642,636,727,739,756,784,636,670,653,642,568,551,597,597,597]  # tepi kiri botol
+def panel(tag,a,b,i):
+    im=Image.new('RGBA',(860,330)); sh=im.copy(); d=ImageDraw.Draw(im); e=ImageDraw.Draw(sh)
+    e.rounded_rectangle((12,18,848,308),34,fill=(0,0,0,130)); base=Image.new('RGBA',im.size); ImageDraw.Draw(base).rounded_rectangle((12,12,848,302),34,fill=(62,12,26,205),outline=(232,186,92,255),width=3)
+    cx=430 if i is None else 520; mw=790 if i is None else 610
+    f=ft('Bold',32 if i is None else 40); w=d.textlength(tag,font=f)/2+26; h=26 if i is None else 32; d.rounded_rectangle((cx-w,64-h,cx+w,64+h),h,fill=(232,186,92,255)); d.text((cx,65),tag,font=f,fill=(50,16,10),anchor='mm')
+    for tx,y,c,fn in((a,150,WH,'Bold'),(b,232,GOLD,'ExtraBold')):
+        z=62; f=ft(fn,z)
+        while d.textlength(tx,font=f)>mw: z-=2; f=ft(fn,z)
+        d.text((cx,y),tx,font=f,fill=c,anchor='mm')
+    o=pre(np.array(Image.alpha_composite(Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)),base),im))[...,[2,1,0,3]])
+    if i is not None:
+        k=cv2.resize(SP[i],(178,178),interpolation=cv2.INTER_AREA); al=k[...,3:]; q=o[68:246,28:206]; q*=1-al; q+=k
+    return o
+PN=[(a,b,panel(*c)) for a,b,*c in Y[V]]
+def btn():
+    im=Image.new('RGBA',(700,130)); d=ImageDraw.Draw(im); d.rounded_rectangle((20,22,680,118),48,fill=(0,0,0,110)); d.rounded_rectangle((20,14,680,110),48,fill=(255,214,40,255)); d.text((350,63),'TEKAN BEG KUNING SEKARANG',font=ft('Bold',38),fill=(60,20,15),anchor='mm'); return pre(np.array(im)[...,[2,1,0,3]])
+BT=btn()
 def fr(n):
     f=cv2.resize(cv2.imread(S+f'{D}/{n+1:04d}.png'),(W,1974),interpolation=cv2.INTER_LANCZOS4)[27:1947].astype(np.float32); f+=.5*(f-cv2.GaussianBlur(f,(0,0),3)); f=np.clip(f,0,255); t=n/30
     if V=='s':
@@ -31,6 +50,10 @@ def fr(n):
     for j,(y0,y1) in enumerate(((0,166),(166,270),(270,480))):
         u=(t-.15-.2*j)/.45
         if u>0: k=ease(min(u,1)); f=over(f,LG[y0:y1],105-(1-k)*260,165+(y0+y1)/2,1,0,1)
+    for a,b,p in PN:
+        if a<=t<b: k=ease(min((t-a)/.3,1)); f=over(f,p,625+(1-k)*500,300,1,0,smooth((t-a)/.15)*(1-smooth((t-b+.12)/.12) if b<T_ else 1))
+    u=t-CTA[V]
+    if u>0: f=over(f,BT,470,1500 if V=='s' else 1565,(.85+.15*ease(min(u/.3,1)))*(1+.02*np.sin(t*7)),0,smooth(u/.15))
     return np.clip(f,0,255).astype(np.uint8)
 if sys.argv[2]=='sheet': cv2.imwrite(S+f'q{V}.png',cv2.hconcat([cv2.resize(fr(int(float(x)*30)),(360,640),interpolation=cv2.INTER_AREA) for x in sys.argv[3].split(',')]))
 else:
