@@ -122,7 +122,7 @@ def s3(t):
         f=title(f,TX[3],c-.1,340)
     return f
 def s4(t):
-    fr=cv2.imread(S+f'fr/{176+int(t*FPS):03d}.png').astype(np.float32)[187:848,0:372]
+    fr=cv2.imread(S+f'fr/{212+int(t*FPS):03d}.png').astype(np.float32)[110:771,0:372]
     f=cv2.resize(fr,(W,H),interpolation=cv2.INTER_LANCZOS4); f+=.7*(f-cv2.GaussianBlur(f,(0,0),3.5)); f*=np.array([.9,.99,1.05],np.float32); f=np.clip(f,0,255)
     return title(dust(f,t,.5),TX[4],t+.05,262)
 PB=float(P.get('pod_y',1312)); 
