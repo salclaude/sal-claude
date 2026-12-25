@@ -61,3 +61,19 @@ Muat naik foto botol sebagai *reference image* untuk babak 3, 5 dan 6. Tambah di
 Perlu `numpy scipy opencv-python-headless pillow` dan ffmpeg. Letak frame video 3 di `src/fr/%03d.png` (30fps), tukar teks/masa dalam `comp.py` dan `cfg.py`.
 Laluan folder kerja ditetapkan dengan `SRC=<folder src>/`; `audio.py`, `bottle.py` dan `gen.py` guna pemboleh ubah `S` di atas fail.
 `SRC=$PWD/src/ python3 src/comp.py <0-3> 4` menghasilkan 4 segmen, kemudian gabung dengan ffmpeg + `a.wav`.
+
+## 3 hook lain (0–2.4 saat; selepas itu sama dengan Draf 1)
+
+| Fail | Teks | Visual | Baris pertama caption |
+|---|---|---|---|
+| hook1_semak_label | Serum anda ada 5 bahan ni tak? / Cuba semak label sekarang | 5 buih bahan meluncur merentas skrin | SERUM ANDA ADA 5 BAHAN NI TAK? 🔎 |
+| hook2_sebab_viral | Beli serum sebab viral? / Baca ni dulu sebelum checkout | Footage sebenar video 3 | BELI SERUM SEBAB VIRAL? BACA NI DULU 🛑 |
+| hook3_umur_30an | Umur 30-an, kulit makin nampak kusam? / Kenal 5 bahan ni dulu | Tekstur serum emas | UMUR 30-AN, KULIT MAKIN NAMPAK KUSAM? 🤍 |
+
+Prompt AI:
+
+- **Hook 1:** `Five clear glass bubbles holding white crystals, pearls, golden oil, a tangerine slice and a green herb glide quickly from right to left across a blurred cream-gold garden. Locked camera.`
+- **Hook 2:** rakam sendiri: tangan bawa botol dekat ke kamera, cahaya matahari, 3 saat.
+- **Hook 3:** `Macro of smooth transparent golden serum gel folding in glossy silky waves with tiny air bubbles. Slow push-in.`
+
+Bina: `HOOK=<1-3>` sebelum `python3 src/comp.py 0 4`.

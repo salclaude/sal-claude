@@ -138,6 +138,23 @@ def s5(t):
         x0=W/2-BW*sc+2*BW*sc*u; gl=np.exp(-((XX-x0+(YY-PB+h/2)*.35)/38)**2); m=(np.abs(XX-W/2)<BW*sc*.46)&(YY<PB-8)&(YY>PB-h+10); f+=(gl*m*75)[...,None]
     f=title(dust(f,t),TX[5],t,300); p=1+.025*np.sin(t*7)
     return over(f,CTA,W/2,1545,p*(.9+.1*ease((t-.3)/.35)),0,smooth((t-.3)/.2))
+HK=os.environ.get('HOOK','0')
+HT={'1':[('Serum anda ada','Bold',78,WH),('5 bahan ni tak?','ExtraBold',92,GOLD),('Cuba semak label sekarang','SemiBold',48,WH)],
+ '2':[('Beli serum','Bold',78,WH),('sebab viral?','ExtraBold',100,GOLD),('Baca ni dulu sebelum checkout','SemiBold',48,WH)],
+ '3':[('Umur 30-an,','ExtraBold',92,GOLD),('kulit makin nampak kusam?','Bold',62,WH),('Kenal 5 bahan ni dulu','SemiBold',48,WH)]}
+def h1(t):  # 5 buih bahan meluncur laju merentas skrin
+    f=dust(shot(L('bgi',bgI),1.08+.02*t,.5,.5),t); sph=L('sph',lambda:[sphere(x[2]) for x in INGT])
+    for i in range(5):
+        x=W/2+560*(i+.15)-1130*t; f=over(f,sph[i],x,1060+(70 if i%2 else -50)+14*np.sin(t*3+i),.82,-t*10,1,12)
+    return title(f,L('ht',lambda:text(HT['1'])),t+.25,400)
+def h2(t):  # footage sebenar video 3 (tanda air di kiri dipotong keluar)
+    fr=cv2.imread(S+f'fr/{12+int(t*FPS):03d}.png').astype(np.float32)[135:786,98:464]
+    f=cv2.resize(fr,(W,H),interpolation=cv2.INTER_LANCZOS4); f+=.7*(f-cv2.GaussianBlur(f,(0,0),3.5)); f=np.clip(f*np.array([.9,.99,1.05],np.float32),0,255)
+    return title(dust(f,t,.5),L('ht',lambda:text(HT['2'])),t+.25,1490)
+def h3(t):
+    f=shot(L('gel',lambda:up(P.get('gel','gel_1'))),1.06+.07*t,.5+.01*t,.5,.01,t*.5)*.88
+    return title(dust(f,t,.7),L('ht',lambda:text(HT['3'])),t+.25,430)
+s0={'0':s0,'1':h1,'2':h2,'3':h3}[HK]
 SH=[s0,s1,s2,s3,s4,s5]
 VG=(1-.22*np.clip(((XX-W/2)/760)**2+((YY-H/2)/1250)**2,0,1.2))[...,None]
 def frame(n):
@@ -153,6 +170,7 @@ if __name__=='__main__':
     else:
         import subprocess
         k,N=int(sys.argv[1]),int(sys.argv[2]); n=int(T*FPS); a,b=n*k//N,n*(k+1)//N
+        if HK!='0': k,a,b='h'+HK,0,n//4  # hanya segmen pertama berubah
         p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','14','-pix_fmt','yuv420p','-threads','1',S+f'seg{k}.mp4'],stdin=subprocess.PIPE)
         for i in range(a,b): p.stdin.write(frame(i).tobytes())
         p.stdin.close(); sys.exit(p.wait())
