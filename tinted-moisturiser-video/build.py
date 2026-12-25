@@ -1,6 +1,6 @@
 """CHARMS Hydra Fresh Tinted Moisturiser: gabung video 2 (Kak Sally) + video 3 (balang) + foto kotak + slide bahan.
-Guna: python3 build.py <video2> <video3> <foto_kotak> <video_3_saiz> <folder_output> <folder_font_poppins>"""
-import subprocess, sys, tempfile
+Bersihkan tera air dahulu: bersih.py. Guna: python3 build.py <video2> <video3> <foto_kotak> <video_3_saiz> <folder_output> <folder_font_poppins>"""
+import os, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 V2, V3, BOX, V4, OUT, FD = map(Path, sys.argv[1:7])
@@ -55,18 +55,43 @@ def bahan(n, k, img, title, l1, l2):
 def punca(j, items):
     """Senarai punca jeragat: item masuk satu demi satu."""
     im, d = card(1150, 1650)
-    d.text((W / 2, 1218), "Antara punca jeragat:", font=F(X, 58), fill=INK, anchor="mm")
+    d.text((W / 2, 1218), TAJUK, font=F(X, 58), fill=INK, anchor="mm")
     for q, t in enumerate(items[:j]):
         y = 1310 + q * 80; d.ellipse((112, y - 27, 166, y + 27), fill=RED)
         d.text((139, y), str(q + 1), font=F(X, 32), fill="white", anchor="mm")
         d.text((192, y), t, font=fit(d, t, X, 46, 800), fill=INK, anchor="lm")
     return save(im, f"p{j}")
-P = ["Terdedah pada sinar UV", "Perubahan hormon, cth. hamil", "Skincare bahan berbahaya", "Kesan sampingan ubat tertentu"]
-C = [  # (mula, tamat, png, teks VTT)
- (0.0, 2.6, center("hook", [("Kulit mudah", X, 76, INK), ("berjeragat?", X, 88, RED), ("Mungkin ini puncanya", B, 48, INK)]), "Kulit mudah berjeragat?\nMungkin ini puncanya")]
-for j in range(4): C.append((2.6 + j * 0.9, 3.5 + j * 0.9 if j < 3 else 7.0, punca(j + 1, P), f"Antara punca jeragat:\n{j+1}. {P[j]}"))
+# HOOK=0 (jeragat, asal) atau 1-5 (hidrasi): (hook), tajuk senarai, 4 isi, (ayat penutup senarai)
+HOOKS = [
+ (("Kulit mudah", "berjeragat?", "Mungkin ini puncanya"), "Antara punca jeragat:",
+  ["Terdedah pada sinar UV", "Perubahan hormon, cth. hamil", "Skincare bahan berbahaya", "Kesan sampingan ubat tertentu"],
+  ("Jangan skip", "sunscreen!", "Lindungi kulit dari UV setiap hari")),
+ (("Muka berminyak", "tapi rasa kering?", "Mungkin kulit tengah dahaga"), "Tanda kulit dahaga:",
+  ["Rasa tegang lepas cuci muka", "Kulit nampak kusam", "Makeup cepat pecah", "Berminyak tapi rasa kering"],
+  ("Kulit perlukan", "hidrasi!", "Lembapkan muka setiap pagi")),
+ (("Kenapa makeup", "cepat pecah?", "Cuba semak hidrasi kulit dulu"), "Sebelum makeup, buat ni:",
+  ["Cuci muka dengan lembut", "Lembapkan kulit", "Pakai sunscreen", "Tunggu sampai menyerap"],
+  ("Kulit lembap,", "makeup lebih kemas!", "Mulakan dengan base yang betul")),
+ (("Sehari suntuk", "dalam aircond?", "Kulit pun boleh rasa dahaga"), "Kulit cepat kering sebab:",
+  ["Lama dalam bilik aircond", "Cuci muka terlalu kerap", "Basuh muka guna air panas", "Selalu skip moisturiser"],
+  ("Jangan skip", "moisturiser!", "Bantu kulit terasa lembap & selesa")),
+ (("Malas pakai", "banyak lapis?", "Yang ni 3 dalam 1"), "Dalam satu sapuan:",
+  ["Melembapkan kulit", "Tint nampak semula jadi", "Lindungan SPF50+ PA++++", "Siap dalam masa singkat"],
+  ("Ringkaskan", "rutin pagi!", "Satu balang je untuk mula hari")),
+ (("Hydra Fresh", "ni apa sebenarnya?", "Save video ni untuk rujukan"), "Kenali Hydra Fresh:",
+  ["Moisturiser + tint", "SPF50+ PA++++", "Organic Aloe Vera", "Olive Oil & Vitamin E"],
+  ("Protect, nourish", "& hydrate!", "Jom tengok bahan satu-satu")),
+ # Visible light = ilmu umum sahaja; produk hanya didakwa SPF50+ PA++++ (UV) seperti pada kotak
+ (("Sinar UV je ke", "yang gelapkan kulit?", "Visible light pun beri kesan"), "Kenali cahaya matahari:",
+  ["UVA: kesan penuaan kulit", "UVB: kulit merah & terbakar", "Visible light: boleh gelapkan kulit", "UV masih ada walau mendung"],
+  ("Lindungi kulit", "dari sinaran UV!", "SPF50+ PA++++ setiap hari")),
+]
+HK, TAJUK, P, MID = HOOKS[int(os.environ.get("HOOK", "0"))]
+tiga = lambda n, t, a, b: center(n, [(t[0], X, a, INK), (t[1], X, b, RED), (t[2], B, 48, INK)])
+C = [(0.0, 2.6, tiga("hook", HK, 76, 88), f"{HK[0]} {HK[1]}\n{HK[2]}")]  # (mula, tamat, png, teks VTT)
+for j in range(4): C.append((2.6 + j * 0.9, 3.5 + j * 0.9 if j < 3 else 7.0, punca(j + 1, P), f"{TAJUK}\n{j+1}. {P[j]}"))
 C += [
- (7.0, 9.2, center("uv", [("Jangan skip", X, 72, INK), ("sunscreen!", X, 84, RED), ("Lindungi kulit dari UV setiap hari", B, 48, INK)]), "Jangan skip sunscreen!\nLindungi kulit dari UV setiap hari"),
+ (7.0, 9.2, tiga("uv", MID, 72, 84), f"{MID[0]} {MID[1]}\n{MID[2]}"),
  (9.2, 11.4, center("prod", [("Hydra Fresh Tinted Moisturiser", X, 60, INK), ("SPF50+ PA++++", X, 78, RED), ("Lembap + tint + lindungan UV", B, 46, INK)], tag="CHARMS"), "CHARMS Hydra Fresh Tinted Moisturiser\nSPF50+ PA++++\nLembap + tint + lindungan UV"),
  (11.4, 13.8, bahan("b1", 1, "aloe_vera.png", "Aloe Vera", "Bantu melembapkan &", "beri rasa segar pada kulit"), "BAHAN 1/3: Aloe Vera (organik)\nBantu melembapkan & beri rasa segar pada kulit"),
  (13.8, 16.2, bahan("b2", 2, "olive_oil.png", "Olive Oil", "Bantu kunci kelembapan,", "kulit terasa lembut"), "BAHAN 2/3: Olive Oil\nBantu kunci kelembapan, kulit terasa lembut"),
@@ -84,30 +109,27 @@ bg.paste(ph, (0, 434), mk)  # tulisan '5 G' pada kotak sampel duduk di belakang 
 bg.resize((W * 2, H * 2), Image.LANCZOS).save(OV / "bx.png")
 G2 = "eq=brightness=0.035:contrast=1.04:saturation=1.03"; G3 = "eq=brightness=0.02:contrast=1.05:saturation=1.04"
 
-# Tera air TikTok: tampal dengan corak kain/daun dari bawahnya (tepi lembut), bukan kabur
-mk = Image.new("L", (124, 116), 0); ImageDraw.Draw(mk).rectangle((10, 10, 124, 105), fill=255); mk.filter(ImageFilter.GaussianBlur(4)).save(OV / "mk.png")
-DL = lambda k: f"split[g{k}][h{k}];[h{k}]crop=124:116:416:826[i{k}];movie={OV / 'mk.png'},format=gray,loop=-1:1[j{k}];[i{k}][j{k}]alphamerge[l{k}];[g{k}][l{k}]overlay=416:706:shortest=1"
 SH = "unsharp=5:5:0.5"; V = f"scale={W}:{H}:flags=lanczos,setsar=1,fps=30"
 # V2 dicermin balik supaya label CHARMS boleh dibaca. Segmen mula selepas 4.6s (tera air TikTok duduk di bawah kad).
-fc = [f"[0:v]trim=4.6:13.8,setpts=PTS-STARTPTS,{DL('a')},hflip,{V},{G2},{SH},format=yuv420p[a]",
-      f"[1:v]split[x][y];[x]trim=5.4:14.8,setpts=PTS-STARTPTS,{DL('b')},{V},{G3},{SH},format=yuv420p[b]",
-      f"[y]trim=12.3:14.9,setpts=PTS-STARTPTS,{DL('c')},{V},{G3},{SH},format=yuv420p[c]",
+fc = [f"[0:v]trim=4.6:13.8,setpts=PTS-STARTPTS,hflip,{V},{G2},{SH},format=yuv420p[a]",
+      f"[1:v]split[x][y];[x]trim=5.4:14.8,setpts=PTS-STARTPTS,{V},{G3},{SH},format=yuv420p[b]",
+      f"[y]trim=12.3:14.9,setpts=PTS-STARTPTS,{V},{G3},{SH},format=yuv420p[c]",
       f"[2:v]zoompan=z='1+0.07*on/66':x='iw/2-iw/zoom/2':y='ih*0.71-ih*0.71/zoom':d=1:s={W}x{H}:fps=30,trim=duration=2.2,eq=brightness=0.04,setsar=1,format=yuv420p[k]",
       f"[3:v]trim=2.6:5.3,setpts=PTS-STARTPTS,fps=30,scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},setsar=1,{SH},trim=duration=2.6,format=yuv420p[z]",
       "[a][b][k][z][c]concat=n=5:v=1:a=0[v0]"]
-inp = ["-i", V2, "-i", V3, "-loop", "1", "-framerate", "30", "-t", "2.2", "-i", OV / "bx.png", "-i", V4]; last = "v0"
+inp = ["-i", V2, "-i", V3, "-loop", "1", "-framerate", "30", "-t", "2.2", "-i", OV / "bx.png", "-i", V4, "-i", os.environ.get("MUZIK", V2)]; last = "v0"  # MUZIK=<fail> jika klip pembukaan ditukar
 for q, (a, b, p, _) in enumerate(C):
     inp += ["-framerate", "30", "-i", p]; L = b - a
     anim = not p.name.startswith("p") or p.name in ("p1.png", "prod.png")
     fade = f",fade=in:st=0:d=0.2:alpha=1" if anim else ""
     y = f"'if(lt(t,{a}+0.3),70*pow(1-(t-{a})/0.3,2),0)'" if anim else "0"
-    fc.append(f"[{q+4}:v]format=rgba,loop=-1:1,trim=duration={L:.3f}{fade},setpts=PTS+{a}/TB[o{q}];[{last}][o{q}]overlay=0:{y}:eof_action=pass:enable='gte(t,{a})*lt(t,{b})'[w{q}]"); last = f"w{q}"
+    fc.append(f"[{q+5}:v]format=rgba,loop=-1:1,trim=duration={L:.3f}{fade},setpts=PTS+{a}/TB[o{q}];[{last}][o{q}]overlay=0:{y}:eof_action=pass:enable='gte(t,{a})*lt(t,{b})'[w{q}]"); last = f"w{q}"
 fc.append(f"[{last}]format=yuv420p[v]")
 # Muzik asal video 2, disambung pada titik ulangan (8.199s) supaya tak terputus
-fc.append(f"[0:a]aresample=44100,aloop=loop=2:size=361590:start=198450,atrim=0:{TOT},afade=out:st={TOT-1}:d=1[au]")
-N = "CHARMS_Tinted_Moisturiser_jeragat_bahan"; mp4 = OUT / f"{N}.mp4"
+fc.append(f"[4:a]aresample=44100,aloop=loop=2:size=361590:start=198450,atrim=0:{TOT},afade=out:st={TOT-1}:d=1[au]")
+N = os.environ.get("NAMA", "CHARMS_Tinted_Moisturiser_jeragat_bahan"); mp4 = OUT / f"{N}.mp4"
 subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, inp), "-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[au]", "-t", str(TOT),
-  "-c:v", "libx264", "-crf", "19", "-preset", "faster", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(mp4)], check=True)
+  "-c:v", "libx264", "-crf", "23", "-preset", "faster", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(mp4)], check=True)
 ts = lambda s: f"00:00:{s:06.3f}"
 (OUT / f"{N}.vtt").write_text("WEBVTT\n\n" + "\n".join(f"{i}\n{ts(a)} --> {ts(b)}\n{t}\n" for i, (a, b, _, t) in enumerate(C, 1)), encoding="utf-8")
 print(mp4)
