@@ -14,9 +14,12 @@
 | 15.6–18.2 | Bahan 2/3 | Slide + video 2 | D-Panthenol (Vitamin B5): bantu kulit terasa tenang & lembut |
 | 18.2–20.8 | Bahan 3/3 | Slide + ilustrasi buluh | LEANOR™ (Ekstrak Buluh): kaya silika, bantu kulit nampak licin & anjal |
 | 20.8–23.6 | Expectation | Video 1 | Ringan, tak melekit / Pakai selepas cuci muka, urut lembut sampai meresap |
-| 23.6–27.2 | CTA | Video 3 | Sedia untuk kulit lembap? / Halal • Dermatologist Tested / TEKAN BEG KUNING |
+| 23.6–27.2 | CTA | Video 3 | Sedia untuk kulit lembap? / 100% Vegan • Plant Based / TEKAN BEG KUNING |
 
-Fakta bahan diambil daripada kotak dalam video 3. "Halal • Dermatologist Tested" diambil daripada storyboard CHARMS (video 8).
+Fakta bahan dan "100% Vegan • Plant Based" diambil daripada kotak dalam video 3.
+
+**Logo kecil kiri atas (sepanjang video):** UTHM (kajian UTHM meliputi Hydrating Essence) dan Dermatologist Tested (badge CHARMS; sahkan sijil untuk produk ini).
+**Logo Halal belum dimasukkan:** sijil Halal A203348 dalam Drive tidak menyenaraikan Hydrating Essence. Tambah bila ada sijil yang menyenaraikannya dan fail logo rasmi.
 
 ## Caption TikTok
 
@@ -24,6 +27,17 @@ Fakta bahan diambil daripada kotak dalam video 3. "Halal • Dermatologist Teste
 > Muka berminyak tapi rasa ketat? Mungkin kulit perlukan air. Concentrated Hydrating Essence dengan 2% Nano Hyaluronic Acid, Vitamin B5 dan LEANOR™ bantu kulit terasa lembap dan selesa. Ringan, tak melekit ✨
 > Tekan beg kuning 🛒
 > #charmscosmeticskincare #charmslover #charmshalaljakim #hydratingessence #kulitdehidrasi
+
+## 6 versi hook (`output/hook/`)
+
+| # | Hook | Gaya tulisan | Caption (tambah 5 hashtag di atas) |
+|---|---|---|---|
+| 1 | Dah pakai serum, tapi kulit masih kering? | Montserrat, putih + kuning, garis hitam | Serum dah ada, hidrasi dah cukup ke? 💧 Cuba tambah Concentrated Hydrating Essence sebelum serum. Tekan beg kuning 🛒 |
+| 2 | Umur 30-an ke atas? Kulit rasa makin kering? | Playfair, putih + pink, garis maroon | Bila usia meningkat, kulit lebih mudah rasa kering 🌸 Hydrating Essence dengan 2% Nano HA bantu kulit terasa lembap. Checkout di beg kuning 🛒 |
+| 3 | Foundation pecah? Cuba semak hidrasi kulit | Poppins, hitam + merah, garis putih | Mungkin bukan sebab foundation, tapi kulit yang dehidrasi ✨ Lembapkan kulit dulu, baru solek. Tekan beg kuning 🛒 |
+| 4 | Apa itu 2% Nano Hyaluronic Acid? | Anton, putih + aqua, garis biru gelap | Bahan hidrasi yang bantu kulit terasa lembap 💧 Jom kenal 3 bahan dalam Hydrating Essence. Tekan beg kuning 🛒 |
+| 5 | Sebelum beli skincare, baca kotak dulu! | Kotak putih + merah | Jangan tengok iklan saja, kenal bahannya dulu 🔍 2% Nano HA, Vitamin B5 dan LEANOR™. Checkout di beg kuning 🛒 |
+| 6 | Essence atau serum, mana pakai dulu? | Fredoka, putih + hijau lime, garis hijau | Essence dulu, baru serum 🌿 Save video ni untuk rutin anda! Tekan beg kuning 🛒 |
 
 ## Prompt untuk ulang edit yang sama
 
@@ -40,6 +54,8 @@ GAYA: Cinzel gradien emas (#FFF3C4 > #F0BD4E > #CF8A1B) untuk tajuk, Great Vibes
 Cormorant Garamond Bold putih untuk ayat. Teks naik + fade 0.3s, kilau emas menyapu tajuk, zum perlahan, transisi larut 0.24s.
 Safe zone: atas 13%, bawah 25%, kanan 17.6% bebas teks. SFX: whoosh, titisan air, loceng emas.
 AYAT: "bantu", "terasa", "nampak". Tiada janji hasil, tiada bahasa menakutkan. CTA: butang merah "TEKAN BEG KUNING".
+LOGO kecil (108px) kiri atas sepanjang video: UTHM, Dermatologist Tested. Logo Halal hanya jika sijil menyenaraikan produk ini.
+6 VERSI HOOK: setiap satu font, warna dan garis tepi berbeza (rujuk jadual 6 hook).
 Keluarkan juga .vtt, cover dan 3 slide PNG.
 ```
 
@@ -50,5 +66,5 @@ npm i @fontsource/cinzel @fontsource/cormorant-garamond @fontsource/great-vibes 
 pip install opencv-python-headless numpy
 python3 bersih.py <video1> <video2> <folder_kerja>
 node grafik.js node_modules/@fontsource <folder_kerja>
-python3 bina.py <folder_kerja> <video3> <video4> output
+python3 bina.py <folder_kerja> <video3> <video4> output   # VERSI=1,3 untuk versi tertentu; 0 = versi emas
 ```

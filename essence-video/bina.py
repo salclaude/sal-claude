@@ -1,6 +1,6 @@
 """Langkah 3: gabung video 1-4 + slide bahan + teks + bunyi (1080x1920, 30fps).
 Guna: python3 bina.py <folder_kerja> <video3> <video4> <folder_output>"""
-import subprocess, sys, wave
+import html, json, os, re, subprocess, sys, wave
 from concurrent.futures import ProcessPoolExecutor
 import cv2, numpy as np
 WK, V3, V4, OUT = sys.argv[1:5]
@@ -24,7 +24,23 @@ SC = [
 EL = {"A": (.0, .25), "B": (.1, .35, 1.2), "C": (.15, .7, .3), "D": (.1, .35), "E": (.1, .5), "F": (.2, .35, .65), "G": (.2, .35, .65), "H": (.2, .35, .65), "I": (.1, .45), "J": (.1, .5, .8, 1.2)}
 VT = {"A": "Kulit rasa dehidrasi?\nAPA LANGKAH YANG KURANG?", "B": "Muka berminyak, tapi kulit rasa ketat & kering?\nMungkin kulit anda perlukan air, bukan minyak.", "C": "HIDRASI DULU.\nBila kulit cukup lembap, ia terasa lebih selesa & anjal.",
  "D": "Kenalkan\nCONCENTRATED HYDRATING ESSENCE", "E": "APA ADA DALAM NI?\nJom baca kotaknya sama-sama", "F": "BAHAN 1/3: 2% Nano Hyaluronic Acid\nBantu kulit terasa lembap lebih lama", "G": "BAHAN 2/3: D-Panthenol (Vitamin B5)\nBantu kulit terasa tenang & lembut",
- "H": "BAHAN 3/3: LEANOR™ (Ekstrak Buluh)\nKaya silika, bantu kulit nampak licin & anjal", "I": "Ringan, tak melekit\nPakai selepas cuci muka, urut lembut sampai meresap", "J": "Sedia untuk kulit lembap?\nHalal • Dermatologist Tested\nTEKAN BEG KUNING. Selagi stok masih ada"}
+ "H": "BAHAN 3/3: LEANOR™ (Ekstrak Buluh)\nKaya silika, bantu kulit nampak licin & anjal", "I": "Ringan, tak melekit\nPakai selepas cuci muka, urut lembut sampai meresap", "J": "Sedia untuk kulit lembap?\n100% Vegan • Plant Based\nTEKAN BEG KUNING. Selagi stok masih ada"}
+# 6 versi hook + gaya tulisan sendiri (hook.json, grafik.js). "0" = versi utama emas
+HD = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hook.json"), encoding="utf-8"))
+A0, VT0 = SC[0], dict(VT)
+OPEN = {"1": ([(C1, 0.0, 3.0)], (1.06, 1.12), (.45, .53), "A"), "2": ([(C1, 10.4, 3.0)], (1.05, 1.12), (.5, .5), "A"),
+    "3": ([(C1, 1.2, 3.0)], (1.12, 1.20), (.35, .5), "A"), "4": ([(V4, 2.2, 3.0)], (1.12, 1.24), (.52, .45), "A"),
+    "5": ([(V3, 0.0, 1.9), (V3, 13.85, 1.05)], (1.02, 1.08), (.5, .35), "J"), "6": ([(C2, 5.0, 3.0)], (1.04, 1.12), (.5, .4), "D")}
+VERS = os.environ.get("VERSI", "0,1,2,3,4,5,6").split(",")
+HK = "0"; GA = "A"; CV = (8, 2.7)
+def use(h):
+    global HK, NAME, GA, CV
+    HK = h; GA = "A"; CV = (8, 2.7); SC[0] = A0; VT.clear(); VT.update(VT0); NAME = "CHARMS_Hydrating_Essence_gabung"
+    if h == "0": return
+    d = HD[h]; NAME = f"CHARMS_Hydrating_Essence_{d['nama']}"; src, z, c, GA = OPEN[h]; SC[0] = ("A", 3.0, src, z, c)
+    pl = lambda x: html.unescape(re.sub(r"<[^>]+>", "", x.replace("<br>", " ")))
+    VT["A"] = d["sc"] + "\n" + " ".join(d["ti"]).upper(); VT["B"] = pl(d["b"][0]) + " " + pl(d["b"][1]) + "\n" + pl(d["b"][2])
+    if h in "456": CV = (0, 1.0)
 T0 = [0.0]
 for s in SC: T0.append(round(T0[-1] + s[1], 3))
 TOT = T0[-1]; X = .24  # tempoh transisi
@@ -70,10 +86,11 @@ yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]; xx = np.linspace(-1, 1, W,
 TOPG = np.clip(1 - yy / .36, 0, 1) ** .8 * .48; BOTG = np.clip((yy - .52) / .2, 0, 1) * .5
 VIG = np.clip((xx ** 2 * .5 + ((yy - .5) * 2) ** 2 * .5) - .45, 0, 1) * .35
 def shade(k):
-    if k not in cache.setdefault("sh", {}):
-        a = 1 - (1 - TOPG) * (1 - VIG) * (1 - (BOTG if k in "BCDEJ" else 0))
-        cache["sh"][k] = (1 - np.clip(a, 0, .75))[..., None].repeat(3, 2)
-    return cache["sh"][k]
+    key = (k, HK if k == "A" else 0)
+    if key not in cache.setdefault("sh", {}):
+        a = 1 - (1 - TOPG * (1.6 if k == "A" and HK in ("4", "6") else 1)) * (1 - VIG) * (1 - (BOTG if k in "BCDEJ" else 0))
+        cache["sh"][key] = (1 - np.clip(a, 0, .75))[..., None].repeat(3, 2)
+    return cache["sh"][key]
 
 ARCH = np.zeros((H, W), np.uint8)
 cv2.rectangle(ARCH, (210, 580), (869, 959), 255, -1); cv2.circle(ARCH, (540, 580), 330, 255, -1, cv2.LINE_AA)
@@ -97,7 +114,7 @@ def base(i, t):
             q -= dd
         F = clip(s, st, dd); im = F[min(max(int(q * 30 + 1e-4), 0), len(F) - 1)]
     if c:
-        return grade(view(im, zz, c, W, H, .35 if src[0][0] == V4 else .6), k).astype(np.float32) * shade(k)
+        return grade(view(im, zz, c, W, H, .35 if src[0][0] == V4 else .6), GA if k == "A" else k).astype(np.float32) * shade(k)
     cc, ez = {"F": ((.50, .53), 1.25), "G": ((.50, .40), 1.12), "H": ((.5, .45), 1.0)}[k]
     w = grade(view(im, zz * ez, cc, 660, 710, .4 if k != "H" else 0), k).astype(np.float32)
     o = png("slide").astype(np.float32); o = bokeh(o, T0[i] + t, .5)
@@ -111,7 +128,7 @@ def texts(o, i, t):
         else: e = ease((t - st) / .4); a = min(max((t - st) / .28, 0), 1)
         if i < len(SC) - 1: a *= min(max((d - t) / .15, 0), 1)
         if a <= 0: continue
-        P, x, y = png(f"{k}{j}"); dy = (1 - e) * 46; s = .94 + .06 * e
+        P, x, y = png(f"{'t' + HK + '/' if HK != '0' else ''}{k}{j}"); dy = (1 - e) * 46; s = .94 + .06 * e
         if k == "J" and j == 2: s *= 1 + .035 * max(0, np.sin((t - .8) * 2 * np.pi * 1.1)) ; dy = (1 - e) * 46
         h, w = P.shape[:2]; pad = 12
         M = np.float32([[s, 0, pad + w * (1 - s) / 2], [0, s, pad + h * (1 - s) / 2 + dy % 1]])
@@ -130,18 +147,43 @@ def texts(o, i, t):
         o[cy0:cy1, cx0:cx1] = o[cy0:cy1, cx0:cx1] * (1 - q[..., 3:]) + q[..., :3]
     return o
 
-def frame(n):
-    t = n / FPS; i = max(j for j in range(len(SC)) if T0[j] <= t + 1e-6); u = t - T0[i]
+BS = 108  # logo kecil kiri atas; tambah "halal" di sini bila sijil + fail logo rasmi untuk Essence ada
+def badges(o):
+    for b, nm in enumerate(("uthm", "dermatologist")):
+        if nm not in cache:
+            im = cv2.imread(f"{WK}/g/badge_{nm}.png", cv2.IMREAD_UNCHANGED).astype(np.float32); a = im[..., 3:] / 255
+            cache[nm] = cv2.resize(np.dstack([im[..., :3] * a, a]), (BS, BS), interpolation=cv2.INTER_AREA)
+        q = cache[nm]; x, y = 70 + b * (BS + 12), 128
+        o[y:y + BS, x:x + BS] = o[y:y + BS, x:x + BS] * (1 - q[..., 3:]) + q[..., :3]
+    return o
+
+def scene(n):
+    t = n / FPS; i = max(j for j in range(len(SC)) if T0[j] <= t + 1e-6); return i, t - T0[i]
+
+def back(i, u):
     o = base(i, u)
     if i and u < X:   # larut + kilatan hangat halus
         m = ease(u / X); o = base(i - 1, SC[i - 1][1]) * (1 - m) + o * m; o = o + (255 - o) * .16 * np.sin(np.pi * u / X) * np.float32([.8, .93, 1])
-    return np.clip(texts(o, i, u), 0, 255).astype(np.uint8)
+    return o
+
+def frames(n):
+    """Latar dikira sekali dan dikongsi semua versi, kecuali babak hook."""
+    i, u = scene(n); own = i == 0 or (i == 1 and u < X); sh = None
+    for h in VERS:
+        use(h)
+        if own: o = back(i, u)
+        else:
+            if sh is None: sh = back(i, u)
+            o = sh.copy()
+        yield h, np.clip(badges(texts(o, i, u)), 0, 255).astype(np.uint8)
 
 def chunk(a):
-    k, n0, n1 = a; cv2.setNumThreads(1); p = f"{WK}/part{k:02d}.mp4"
-    w = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", "30", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-crf", "17", "-preset", "veryfast", "-threads", "1", p], stdin=subprocess.PIPE)
-    for n in range(n0, n1): w.stdin.write(frame(n).tobytes())
-    w.stdin.close(); assert w.wait() == 0; return p
+    k, n0, n1 = a; cv2.setNumThreads(1); w = {}
+    for h in VERS: w[h] = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", "30", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", "-threads", "1", f"{WK}/v{h}_{k:02d}.mp4"], stdin=subprocess.PIPE)
+    for n in range(n0, n1):
+        for h, f in frames(n): w[h].stdin.write(f.tobytes())
+    for p in w.values(): p.stdin.close(); assert p.wait() == 0
+    return k
 
 def sound():
     SR = 44100; m = np.zeros(int(SR * TOT), np.float64); r = np.random.default_rng(3); tt = lambda d: np.arange(int(d * SR)) / SR
@@ -166,18 +208,20 @@ def sound():
     with wave.open(f"{WK}/sfx.wav", "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.stack([m, m], 1) * 32767).astype("<i2").tobytes())
 
 if __name__ == "__main__":
-    slow(C1, 4.95, 1.65, 1.75, f"{WK}/slowB.mp4")
-    if len(sys.argv) > 5:  # pratonton: masa-masa dipisah koma
-        for i, t in enumerate(sys.argv[5].split(",")): cv2.imwrite(f"{WK}/pv{i:02d}.png", cv2.resize(frame(int(float(t) * 30)), (360, 640), interpolation=cv2.INTER_AREA))
+    if not os.path.exists(f"{WK}/slowB.mp4"): slow(C1, 4.95, 1.65, 1.75, f"{WK}/slowB.mp4")
+    if len(sys.argv) > 5:  # pratonton: masa dipisah koma -> pv_<versi>_<i>.png
+        for i, t in enumerate(sys.argv[5].split(",")):
+            for h, f in frames(int(float(t) * 30)): cv2.imwrite(f"{WK}/pv_{h}_{i}.png", cv2.resize(f, (360, 640), interpolation=cv2.INTER_AREA))
         sys.exit()
-    N = round(TOT * FPS); step = 48
-    with ProcessPoolExecutor(4) as ex: ps = list(ex.map(chunk, [(k, a, min(a + step, N)) for k, a in enumerate(range(0, N, step))]))
-    open(f"{WK}/list.txt", "w").write("".join(f"file '{p.split('/')[-1]}'\n" for p in ps)); sound()
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", f"{WK}/list.txt", "-i", f"{WK}/sfx.wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-t", f"{TOT}", "-movflags", "+faststart", f"{OUT}/{NAME}.mp4"], check=True)
-    ts = lambda s: f"00:00:{s:06.3f}"
-    open(f"{OUT}/{NAME}.vtt", "w", encoding="utf-8").write("WEBVTT\n\n" + "\n".join(f"{i+1}\n{ts(T0[i])} --> {ts(T0[i+1])}\n{VT[s[0]]}\n" for i, s in enumerate(SC)))
-    # slide bahan + cover sebagai gambar
-    for i, n in ((5, "slide_1_nano_hyaluronic_acid"), (6, "slide_2_d_panthenol_b5"), (7, "slide_3_leanor_buluh")): cv2.imwrite(f"{OUT}/{n}.png", texts(base(i, 1.9), i, 1.9).clip(0, 255).astype(np.uint8))
-    P, x, y = png("cover"); c = base(8, 2.7); h, w = P.shape[:2]; a = P[..., 3:] / 255; c[y:y+h, x:x+w] = c[y:y+h, x:x+w] * (1 - a) + P[..., :3] * a
-    cv2.imwrite(f"{OUT}/cover.jpg", c.clip(0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 93])
-    print(TOT)
+    N = round(TOT * FPS); step = 34
+    with ProcessPoolExecutor(4) as ex: ks = list(ex.map(chunk, [(k, a, min(a + step, N)) for k, a in enumerate(range(0, N, step))]))
+    sound(); ts = lambda s: f"00:00:{s:06.3f}"
+    for h in VERS:
+        use(h); D = OUT if h == "0" else f"{OUT}/hook"; os.makedirs(D, exist_ok=True)
+        open(f"{WK}/list{h}.txt", "w").write("".join(f"file 'v{h}_{k:02d}.mp4'\n" for k in ks))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", f"{WK}/list{h}.txt", "-i", f"{WK}/sfx.wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-t", f"{TOT}", "-movflags", "+faststart", f"{D}/{NAME}.mp4"], check=True)
+        open(f"{D}/{NAME}.vtt", "w", encoding="utf-8").write("WEBVTT\n\n" + "\n".join(f"{i+1}\n{ts(T0[i])} --> {ts(T0[i+1])}\n{VT[s[0]]}\n" for i, s in enumerate(SC)))
+        P, x, y = png("cover" if h == "0" else f"h{h}cover"); c = base(*CV); hh, ww = P.shape[:2]; a = P[..., 3:] / 255
+        c[y:y+hh, x:x+ww] = c[y:y+hh, x:x+ww] * (1 - a) + P[..., :3] * a
+        cv2.imwrite(f"{D}/cover.jpg" if h == "0" else f"{D}/{NAME}_cover.jpg", c.clip(0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 93])
+    print("siap", TOT)
