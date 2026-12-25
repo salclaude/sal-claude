@@ -34,3 +34,10 @@ BELI 2 INTELLIGENCE SERUM, PERCUMA ADVANCE NIGHT SPA 5g 🎁
 Tip: sapu serum selepas essence. Hasil berbeza ikut kulit, perlu konsisten 🤍
 Sementara stok masih ada. Tekan beg kuning 🛒
 #charmscosmeticskincare #charmslover #intelligenceserum #advancenightspa #promoskincare
+
+## Ajak masuk LIVE
+Mak-mak, jangan scroll dulu! Jom masuk LIVE saya 🔴
+Beli 2 Intelligence Serum, percuma Advance Night Spa 5g 🎁 Sementara stok masih ada.
+Ada soalan pasal kulit kering atau kusam? Tanya saya dalam LIVE 🤍
+Tekan gambar profil saya untuk masuk.
+#charmscosmeticskincare #charmslover #intelligenceserum #tiktoklive #skincaremakmak
