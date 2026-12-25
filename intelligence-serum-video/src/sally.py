@@ -5,7 +5,7 @@ LG=pre(cv2.imread(S+'logos.png',-1)); K=1080/464
 if V=='s':
     SP=[sphere(x[2]) for x in INGT]; NM=['Niacinamide','Probiotik','Vitamin C','Tangerin','Prebiotik']
     def lab(t):
-        im=Image.new('RGBA',(260,60)); sh=im.copy(); f=ft('SemiBold',27)
+        im=Image.new('RGBA',(260,60)); sh=im.copy(); f=ft('SemiBold',22)
         ImageDraw.Draw(sh).text((130,32),t,font=f,fill=(20,8,0,255),anchor='mm',stroke_width=4,stroke_fill=(20,8,0,230)); ImageDraw.Draw(im).text((130,30),t,font=f,fill=(255,236,190),anchor='mm')
         return pre(np.array(Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)),im))[...,[2,1,0,3]])
     LB=[lab(x) for x in NM]
@@ -22,11 +22,11 @@ def fr(n):
         for i in range(5):
             u=(t-.25-.18*i)/.5
             if u<=0: continue
-            a=2*np.pi*(t/7+i/5)+.6; k=ease(min(u,1)); z=np.sin(a); L_.append((z,i,cx+(300+(1-k)*500)*np.cos(a),cy+318*z,(.165+.028*z)*(.4+.6*k)))
+            a=2*np.pi*(t/7+i/5)+.6; k=ease(min(u,1)); z=np.sin(a); L_.append((z,i,cx+(300+(1-k)*500)*np.cos(a),cy+318*z,(.108+.018*z)*(.4+.6*k)))
         L_.sort(); src=f.copy(); done=False
         for z,i,x,y,s in L_:
             if z>0 and not done: f=f*(1-m)+src*m; done=True
-            al=1-smooth((z+.45)/.2)*smooth((x-ed+95)/50); f=over(f,SP[i],x,y,s,7*np.sin(t*2+i),al); f=over(f,LB[i],x,y+s*340+20,1,0,al)
+            al=1-smooth((z+.45)/.2)*smooth((x-ed+75)/50); f=over(f,SP[i],x,y,s,7*np.sin(t*2+i),al); f=over(f,LB[i],x,y+s*340+17,1,0,al)
         if not done: f=f*(1-m)+src*m
     for j,(y0,y1) in enumerate(((0,166),(166,270),(270,480))):
         u=(t-.15-.2*j)/.45

@@ -11,5 +11,5 @@ def disc(b,cy,D=136):
 disc((144.5,197,218.5,273.5),90); 
 b=(128,387,231,418); w=156*4; im=clip(b).resize((w,int(w*31/103)),3); X,Y=400,212*4
 for D,o,c in((e,10,(0,0,0,150)),(d,0,'white')): D.rounded_rectangle((X-90*4,Y-36*4+o,X+90*4,Y+36*4+o),14*4,fill=c)
-C.paste(im,(X-w//2,Y-im.height//2)); disc((132,272,228,371),352)
+C.paste(im,(X-w//2,Y-im.height//2)); disc((135.5,277,225.5,367),352)
 o=Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(20)),C).resize((200,480),3); o.save('logos.png')
