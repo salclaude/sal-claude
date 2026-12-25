@@ -27,3 +27,10 @@ Sibuk kerja dan keluarga, rutin kulit biar ringkas. Mula dengan kenal 5 bahan ni
 Guna konsisten, jangan lupa sunscreen waktu siang ☀️
 Tekan beg kuning 🛒
 #charmscosmeticskincare #charmslover #intelligenceserum #skincare30an #kulitkusam
+
+## Promo: Beli 2 Serum, Percuma Advance Night Spa 5g
+BELI 2 INTELLIGENCE SERUM, PERCUMA ADVANCE NIGHT SPA 5g 🎁
+1 pakai, 1 simpan. 5 bahan utama dalam 1 botol: Niacinamide, Probiotik, Vitamin C, Ekstrak Tangerin & Prebiotik 🍊
+Tip: sapu serum selepas essence. Hasil berbeza ikut kulit, perlu konsisten 🤍
+Sementara stok masih ada. Tekan beg kuning 🛒
+#charmscosmeticskincare #charmslover #intelligenceserum #advancenightspa #promoskincare
