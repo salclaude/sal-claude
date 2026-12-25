@@ -1,6 +1,6 @@
 """CHARMS Hydra Fresh Tinted Moisturiser: gabung video 2 (Kak Sally) + video 3 (balang) + foto kotak + slide bahan.
 Bersihkan tera air dahulu: bersih.py. Guna: python3 build.py <video2> <video3> <foto_kotak> <video_3_saiz> <folder_output> <folder_font_poppins>"""
-import os, subprocess, sys, tempfile
+import os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 V2, V3, BOX, V4, OUT, FD = map(Path, sys.argv[1:7])
@@ -130,6 +130,8 @@ fc.append(f"[4:a]aresample=44100,aloop=loop=2:size=361590:start=198450,atrim=0:{
 N = os.environ.get("NAMA", "CHARMS_Tinted_Moisturiser_jeragat_bahan"); mp4 = OUT / f"{N}.mp4"
 subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, inp), "-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[au]", "-t", str(TOT),
   "-c:v", "libx264", "-crf", "23", "-preset", "faster", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(mp4)], check=True)
+if os.environ.get("BUNYI") != "1":  # lalai: senyap (Kak Sally masukkan muzik/suara sendiri)
+    t = OV / "senyap.mp4"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-map", "0:v", "-c", "copy", "-an", "-movflags", "+faststart", str(t)], check=True); shutil.move(t, mp4)
 ts = lambda s: f"00:00:{s:06.3f}"
 (OUT / f"{N}.vtt").write_text("WEBVTT\n\n" + "\n".join(f"{i}\n{ts(a)} --> {ts(b)}\n{t}\n" for i, (a, b, _, t) in enumerate(C, 1)), encoding="utf-8")
 print(mp4)
