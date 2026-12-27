@@ -66,6 +66,6 @@ Balang bertutup dari gambar rasmi 5g, 15g dan 30g di atas podium dengan bayang s
 Slide akhir: ketiga-tiga saiz + label + "Tekan beg kuning di bawah". Tulisan gold dan hitam sahaja.
 ```
 
-Tajuk depan (terus nampak dari frame pertama): **HYDRA TINTED / ADA 3 SAIZ! / Awak team saiz mana?**
+Tajuk depan (terus nampak dari frame pertama): **HYDRA TINTED / ADA 3 SAIZ! / Yang mana sesuai untuk awak?**
 
 Slide produk hanya ada gambar dan label saiz (5gm, 15gm, 30gm), tanpa ayat atau tempoh penggunaan.

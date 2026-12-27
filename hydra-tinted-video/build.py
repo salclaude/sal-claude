@@ -25,7 +25,7 @@ S = [
 if SLIDE:                                    # susun semula: 5gm, 15gm, 30gm
     S[1:4] = [(3.5*k, 3.5*k+3.5, *S[j][2:]) for k, j in ((1, 3), (2, 2), (3, 1))]
     S[1:4] = [(*x[:3], None, None) for x in S[1:4]]     # slide produk: gambar + label saiz sahaja
-    S[0] = (0.0, 3.5, ["HYDRA TINTED", "ADA 3 SAIZ!"], "Awak team saiz mana?", None)   # tajuk depan
+    S[0] = (0.0, 3.5, ["HYDRA TINTED", "ADA 3 SAIZ!"], "Yang mana sesuai untuk awak?", None)   # tajuk depan
 LABEL = [("30gm", "2 – 3 bulan"), ("15gm", "1 – 2 bulan"), ("5gm", "2 minggu")]
 if SLIDE: LABEL = [("30gm", ""), ("15gm", ""), ("5gm", "")]
 
