@@ -62,6 +62,6 @@ Balang dalam `aset/` sudah siap. Untuk potong semula (`potong.py`), hasilkan fra
 ```
 Selepas hook, masukkan 3 slide produk studio, 3.5s setiap satu, susunan 5g, 15g, 30g. Slide masuk dari kanan.
 Latar hitam dengan cahaya gold lembut di belakang produk, bingkai gold nipis berganda, podium bulat hitam dua tingkat bertepi gold.
-Balang sebenar dari video di atas podium dengan bayang sentuhan; kilat cahaya melintasi balang sekali, zum perlahan 3%.
+Balang sebenar (30g: gambar rasmi bertutup; 5g dan 15g: dari video) di atas podium dengan bayang sentuhan; kilat cahaya melintasi balang sekali, zum perlahan 3%.
 Slide akhir: ketiga-tiga saiz + label + "Tekan beg kuning di bawah". Tulisan gold dan hitam sahaja.
 ```

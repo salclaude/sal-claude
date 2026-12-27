@@ -100,7 +100,7 @@ CAHAYA = Image.new("RGB", (W, H), (255, 214, 128))
 T = [dict(h=[teks(x, z) for x, z in zip(s[2], ([82, 138] if i == 0 else [98 if SLIDE else 112] if i == 4 else [190]))],
           a=pil(s[3], 50 if i else 48, "hitam"), b=pil(s[4], 46 if i == 4 else 42, "gold") if s[4] else None) for i, s in enumerate(S)]
 BESAR = {"30gm": produk("30gm", 690), "15gm": produk("15gm", 600), "5gm": produk("5gm", 440)}
-AKHIR = [(produk("30gm", 330), 540, 835, 1088), (produk("15gm", 290), 300, 1345, 1575), (produk("5gm", 205), 745, 1375, 1575)]
+AKHIR = [(produk("30gm_rasmi" if SLIDE else "30gm", 350 if SLIDE else 330), 540, 835, 1088), (produk("15gm", 290), 300, 1345, 1575), (produk("5gm", 205), 745, 1375, 1575)]
 LB = [pil(f"{a} · {b}", 34, "hitam", 28) for a, b in LABEL]
 STAR = {r: bintang(r) for r in (26, 40, 56)}
 rng = np.random.default_rng(7); BT = [(rng.uniform(70, 940), rng.uniform(640, 1560), int(rng.choice([26, 40, 56])), rng.uniform(0, 6.28), rng.uniform(1.6, 2.8)) for _ in range(11)]
@@ -123,9 +123,9 @@ def studio(podium=True):
             L.paste(side, (0, 0), m); ell(cy, rx, ry, fill=(30, 22, 12, 255), outline=(248, 208, 104, 255), width=7); ell(cy, rx-22, ry-8, outline=(236, 190, 84, 90), width=2)
     return Image.alpha_composite(im, L.resize((W, H), Image.LANCZOS)).convert("RGB")
 if SLIDE:
-    LEBAR = {"5gm": 390, "15gm": 540, "30gm": 610}; SB = {}
+    LEBAR = {"5gm": 390, "15gm": 540, "30gm": 640}; SB = {}
     for n, w in LEBAR.items():
-        bg = studio(); im = Image.open(D/f"aset/{n}.png"); im = im.resize((w, round(im.height*w/im.width)), Image.LANCZOS); by0 = 1492
+        bg = studio(); im = Image.open(D/f"aset/{'30gm_rasmi' if n == '30gm' else n}.png"); im = im.resize((w, round(im.height*w/im.width)), Image.LANCZOS); by0 = 1492 if n != "30gm" else 1470
         s = Image.new("L", (W, H)); ImageDraw.Draw(s).ellipse((540-w*.50, by0-95, 540+w*.50, by0+24), fill=215); bg.paste((4, 3, 2), (0, 0), s.filter(ImageFilter.GaussianBlur(17)))
         bg.paste(im, (540-w//2, by0-im.height), im); SB[n] = (bg, im.getchannel("A"), (540-w//2, by0-im.height))
     AKHIR_BG = studio(False)
