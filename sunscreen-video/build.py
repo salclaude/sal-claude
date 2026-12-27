@@ -23,11 +23,13 @@ def fit(d, t, n, s, mw):
     while d.textlength(t, font=f) > mw: s -= 2; f = F(n, s)
     return f
 
-def panel(img, box, r=44):
-    sh = Image.new("RGBA", img.size); x0, y0, x1, y1 = box
-    ImageDraw.Draw(sh).rounded_rectangle((x0, y0 + 10, x1, y1 + 10), r, fill=(0, 0, 0, 110))
-    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
-    ImageDraw.Draw(img).rounded_rectangle(box, r, fill=(255, 252, 246, 245), outline=GOLD, width=4)
+def glow(img, r=9):
+    """Ayat terapung: garis putih + cahaya lembut di belakang teks, tanpa kotak."""
+    a = img.getchannel("A"); edge = a.filter(ImageFilter.MaxFilter(2 * r + 1)).filter(ImageFilter.GaussianBlur(1.2))
+    soft = a.filter(ImageFilter.MaxFilter(25)).filter(ImageFilter.GaussianBlur(16)).point(lambda v: round(v * .75))
+    out = Image.new("RGBA", img.size, (255, 255, 255, 0)); out.putalpha(soft)
+    w = Image.new("RGBA", img.size, (255, 255, 255, 0)); w.putalpha(edge)
+    out.alpha_composite(w); out.alpha_composite(img); return out
 
 def pill(d, cx, cy, t, s=30, fill=RED, anchor="c"):
     f = F("Bold", s); w = d.textlength(t, font=f) + s * 1.6; h = s * 1.75
@@ -37,18 +39,17 @@ def pill(d, cx, cy, t, s=30, fill=RED, anchor="c"):
 
 DNA = "Ilmu  •  Integriti  •  Manfaat"
 def card(name, lines, tag=None):
-    """Kad teks bawah; turut menutup tera air TikTok dalam footage."""
-    img = Image.new("RGBA", (W, H)); panel(img, (8, 1300, 1072, 1720)); d = ImageDraw.Draw(img)
+    """Teks terapung di bahagian bawah."""
+    img = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img)
     if tag: pill(d, W / 2, 1300, tag)
     hs = [s * 1.32 for _, _, s, _ in lines]; y = 1475 - sum(hs) / 2
     for (t, n, s, c), h in zip(lines, hs):
         d.text((W / 2, y + h / 2), t, font=fit(d, t, n, s, 900), fill=c, anchor="mm"); y += h
-    d.line((390, 1650, 690, 1650), fill=GOLD, width=3)
-    d.text((W / 2, 1684), "CHARMS  •  " + DNA, font=F("SemiBold", 28), fill="#7A5F25", anchor="mm")
-    img.save(TMP / name); return TMP / name
+    d.text((W / 2, 1684), "CHARMS  •  " + DNA, font=F("Bold", 30), fill="#6B4F12", anchor="mm")
+    glow(img).save(TMP / name); return TMP / name
 
 def bahan(name, k, foto, nama, l1, l2):
-    img = Image.new("RGBA", (W, H)); panel(img, (8, 1300, 1072, 1720)); d = ImageDraw.Draw(img)
+    img = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img)
     p = Image.open(HERE / "aset" / foto).convert("RGB").resize((320, 320), Image.LANCZOS)
     m = Image.new("L", (1320, 1320)); ImageDraw.Draw(m).ellipse((20, 20, 1300, 1300), fill=255)
     img.paste(p, (70, 1312), m.resize((320, 320), Image.LANCZOS))
@@ -56,24 +57,32 @@ def bahan(name, k, foto, nama, l1, l2):
     d.text((440, 1426), nama, font=fit(d, nama, "ExtraBold", 70, 530), fill=BLACK, anchor="lm")
     d.line((440, 1476, 740, 1476), fill=GOLD, width=4)
     for j, t in enumerate((l1, l2)): d.text((440, 1520 + 52 * j), t, font=fit(d, t, "SemiBold", 38, 530), fill=BLACK, anchor="lm")
-    d.line((390, 1650, 690, 1650), fill=GOLD, width=3)
-    d.text((W / 2, 1684), "CHARMS  •  " + DNA, font=F("SemiBold", 28), fill="#7A5F25", anchor="mm")
-    img.save(TMP / name); return TMP / name
+    d.text((W / 2, 1684), "CHARMS  •  " + DNA, font=F("Bold", 30), fill="#6B4F12", anchor="mm")
+    glow(img).save(TMP / name); return TMP / name
 
 def top(name, l1, l2):
-    img = Image.new("RGBA", (W, H)); panel(img, (90, 130, 990, 340), 36); d = ImageDraw.Draw(img)
+    img = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img)
     d.text((W / 2, 200), l1, font=fit(d, l1, "ExtraBold", 50, 830), fill=BLACK, anchor="mm")
     d.text((W / 2, 276), l2, font=fit(d, l2, "SemiBold", 40, 830), fill=RED, anchor="mm")
-    img.save(TMP / name); return TMP / name
+    glow(img).save(TMP / name); return TMP / name
 
 # --- ilustrasi kulit: kiri PAKAI, kanan TAK PAKAI ---
 ease = lambda x: max(0, min(1, x)) ** 2 * (3 - 2 * max(0, min(1, x)))
 mix = lambda a, b, k: tuple(round(p + (q - p) * k) for p, q in zip(a, b))
 SY = 840                                    # permukaan kulit
-KESAN = [(1.7, "Kering", "rasa tegang"), (2.9, "Kusam", "tak berseri"), (4.1, "Merah", "terbakar matahari"), (5.3, "Tompok gelap", "makin ketara")]
+KESAN = [(1.7, "Kering", "rasa tegang"), (2.9, "Kusam", "tak berseri"), (4.1, "Merah", "kesan matahari"), (5.3, "Tompok gelap", "makin ketara")]
 rng = random.Random(4)
 CRACK = [(x, [(rng.uniform(-13, 13), k * 24) for k in range(5)]) for x in range(615, 1010, 66)]
 SPOT = [(650, 925, 26), (745, 965, 34), (850, 920, 28), (945, 960, 32), (800, 1000, 20), (690, 1010, 18)]
+
+def foto_kulit():
+    out = []
+    for n in ("kering", "kusam", "merah", "tompok"):
+        p = Image.open(HERE / "aset" / f"kulit_{n}.png").crop((130, 130, 420, 420) if n == "kering" else (60, 60, 540, 540)).resize((296, 296), Image.LANCZOS).convert("RGBA")
+        m = Image.new("L", (1184, 1184)); ImageDraw.Draw(m).ellipse((4, 4, 1180, 1180), fill=255)
+        p.putalpha(m.resize((296, 296), Image.LANCZOS)); ImageDraw.Draw(p).ellipse((3, 3, 292, 292), outline=RED, width=9); out.append(p)
+    return out
+KULIT = foto_kulit()
 
 def frame(i):
     t = i / FPS; S = 2
@@ -129,13 +138,16 @@ def frame(i):
     for k, (st, a, b) in enumerate(KESAN):
         q = p[k]
         if q <= 0: continue
-        x = 60 + (k % 2) * 490; y = 1230 + (k // 2) * 150 + 30 * (1 - q)
+        x = 60 + (k % 2) * 490; y = 1212 + (k // 2) * 166 + 30 * (1 - q)
         al = round(255 * q)
-        d.rounded_rectangle(X(x, y, x + 470, y + 130), 30 * S, fill=(255, 255, 255, al), outline=(232, 38, 60, al), width=4 * S)
-        d.ellipse(X(x + 22, y + 35, x + 82, y + 95), fill=(232, 38, 60, al)); d.text(X(x + 52, y + 65), str(k + 1), font=f("ExtraBold", 36), fill=(255, 255, 255, al), anchor="mm")
-        d.text(X(x + 102, y + 45), a, font=f("ExtraBold", 42), fill=(22, 19, 17, al), anchor="lm")
-        d.text(X(x + 102, y + 93), b, font=f("SemiBold", 31), fill=(90, 75, 65, al), anchor="lm")
-    d.text(X(540, 1570), "Kulit boleh jadi begini bila kerap terdedah UV. Ilustrasi sahaja.", font=f("SemiBold", 28), fill="#8A7660", anchor="mm")
+        y += 6 * math.sin(t * 2.4 + k)
+        ph = KULIT[k].copy(); ph.putalpha(ph.getchannel("A").point(lambda v: round(v * q)))
+        im.paste(ph, (round(x * S), round(y * S)), ph)
+        d.ellipse(X(x - 4, y - 2, x + 44, y + 46), fill=(232, 38, 60, al), outline=(255, 255, 255, al), width=3 * S)
+        d.text(X(x + 20, y + 22), str(k + 1), font=f("ExtraBold", 28), fill=(255, 255, 255, al), anchor="mm")
+        d.text(X(x + 166, y + 52), a, font=f("ExtraBold", 40), fill=(22, 19, 17, al), anchor="lm")
+        d.text(X(x + 166, y + 100), b, font=f("SemiBold", 31), fill=(90, 75, 65, al), anchor="lm")
+    d.text(X(540, 1580), "Kulit boleh jadi begini bila kerap terdedah UV. Ilustrasi sahaja.", font=f("SemiBold", 28), fill="#8A7660", anchor="mm")
     im.resize((W, H), Image.LANCZOS).save(TMP / f"il_{i:04d}.png", compress_level=1)
 
 if __name__ == "__main__":
@@ -150,16 +162,17 @@ if __name__ == "__main__":
         (tE, TOT, top("p2.png", "Jaga kulit, baru mula kerja", DNA), "Jaga kulit, baru mula kerja\nIlmu • Integriti • Manfaat\nNak cuba? Tekan beg kuning!"),
     ]
     enh = f"scale={W}:{H}:flags=lanczos:force_original_aspect_ratio=increase,crop={W}:{H},unsharp=5:5:0.5,setsar=1,fps={FPS},format=yuv420p"
+    CROP = "crop=362:644:0:130,"
     n1 = lambda st, du, sp: f"trim={st}:{st + du * sp + .1},setpts=(PTS-STARTPTS)/{sp}"
-    fc = [f"[0:v]split[f0][f1]", f"[f0]{n1(FT0, A, SPEED)},{enh},trim=duration={A}[s0]", f"[1:v]{enh}[s1]",
-          f"[f1]{n1(FT0 + A * SPEED, C, SPEED)},{enh},trim=duration={C}[s2]", "[2:v]split[g0][g1]",
+    fc = [f"[0:v]split[f0][f1]", f"[f0]{n1(FT0, A, SPEED)},{CROP}{enh},trim=duration={A}[s0]", f"[1:v]{enh}[s1]",
+          f"[f1]{n1(FT0 + A * SPEED, C, SPEED)},{CROP}{enh},trim=duration={C}[s2]", "[2:v]split[g0][g1]",
           f"[g0]{n1(13.3, D, .72)},{enh},trim=duration={D}[s3]", f"[g1]{n1(18.05, E, .92)},{enh},trim=duration={E}[s4]",
           "[s0][s1][s2][s3][s4]concat=n=5:v=1:a=0[v0]"]
     inp = ["-i", str(SRC), "-framerate", str(FPS), "-i", str(TMP / "il_%04d.png"), "-i", str(HYD)]
     for k, (a, b, png, _) in enumerate(sc):
         inp += ["-loop", "1", "-framerate", str(FPS), "-t", str(b - a), "-i", str(png)]
         fc.append(f"[{k+3}:v]format=rgba,fade=in:d=0.2:alpha=1,setpts=PTS+{a}/TB[o{k}]")
-        fc.append(f"[v{k}][o{k}]overlay=0:'if(lt(t,{a}+0.25),(1-(t-{a})/0.25)*60,0)':eof_action=pass:enable='between(t,{a},{b}-0.001)'[v{k+1}]")
+        fc.append(f"[v{k}][o{k}]overlay=0:'if(lt(t,{a}+0.25),(1-(t-{a})/0.25)*60,0)+10*sin(2.4*t)':eof_action=pass:enable='between(t,{a},{b}-0.001)'[v{k+1}]")
     mp4 = OUT / f"{NAME}.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex", ";".join(fc), "-map", f"[v{len(sc)}]", "-an", "-c:v", "libx264", "-crf", "19", "-preset", "medium",
                     "-pix_fmt", "yuv420p", "-t", str(TOT), "-movflags", "+faststart", str(mp4)], check=True)
