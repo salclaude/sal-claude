@@ -1,0 +1,71 @@
+"""Langkah 1: buang watermark, flip video 1 (tulisan terbalik), tajamkan (Real-ESRGAN general x4v3) -> bingkai JPG.
+Guna: python3 tajam.py <folder v1..v4.mp4> <realesr-general-x4v3.pth> <folder_bingkai> [bahagian jumlah_bahagian]"""
+import sys, cv2, numpy as np
+from pathlib import Path
+
+# (nama, video, mula, tempoh, crop_y, crop_h) -- crop dalam piksel asal 464x848
+SEGS = [("hook", 1, 10.0, 3.2, 0, 848), ("intro", 2, 5.6, 2.6, 0, 848),
+        ("b1", 3, 8.0, 4.0, 150, 537), ("b2", 3, 5.0, 2.8, 150, 537),
+        ("b3", 4, 6.6, 2.8, 170, 537), ("b4", 4, 9.4, 2.8, 170, 537), ("b5", 2, 11.5, 2.8, 150, 537),
+        ("manfaat", 1, 24.0, 3.0, 0, 848), ("cta", 1, 27.2, 2.7, 0, 848)]
+X0, Y0, X1, Y1 = 370, 625, 464, 725     # kawasan watermark kanan
+FPS = 30
+
+def frames(p, a, n):
+    c = cv2.VideoCapture(str(p)); c.set(cv2.CAP_PROP_POS_FRAMES, round(a * FPS))
+    for _ in range(n):
+        ok, f = c.read()
+        if not ok: break
+        yield f
+
+def wm_mask(src):
+    """Watermark tidak bergerak: piksel yang sentiasa cerah dalam semua klip = watermark."""
+    lo = None
+    for v, a in ((4, 4.6), (3, 4.6), (2, 4.6), (1, 10)):
+        for k, f in enumerate(frames(src / f"v{v}.mp4", a, 280)):
+            if k % 7: continue
+            m = f[Y0:Y1, X0:X1].max(2); lo = m if lo is None else np.minimum(lo, m)
+    bg = cv2.medianBlur(lo, 41)
+    m = ((lo.astype(int) - bg) > 22).astype(np.uint8) * 255
+    m[:11] = 0; m[:71, :40] = 0          # buang bintik luar logo
+    full = np.zeros((848, 464), np.uint8)
+    full[Y0:Y1, X0:X1] = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    return full
+
+def clean(f, m): return cv2.inpaint(f, m, 4, cv2.INPAINT_TELEA)
+
+def net(path):
+    import torch, torch.nn as nn, torch.nn.functional as F
+    class SR(nn.Module):
+        def __init__(s, nf=64, nc=32):
+            super().__init__(); b = [nn.Conv2d(3, nf, 3, 1, 1), nn.PReLU(nf)]
+            for _ in range(nc): b += [nn.Conv2d(nf, nf, 3, 1, 1), nn.PReLU(nf)]
+            s.body = nn.ModuleList(b + [nn.Conv2d(nf, 48, 3, 1, 1)])
+        def forward(s, x):
+            o = x.bfloat16().to(memory_format=torch.channels_last)
+            for l in s.body: o = l(o)
+            return F.pixel_shuffle(o.float(), 4) + F.interpolate(x, scale_factor=4, mode="nearest")
+    n = SR(); n.load_state_dict(torch.load(path, map_location="cpu", weights_only=True)["params"]); n.eval().to(torch.bfloat16).to(memory_format=torch.channels_last)
+    def run(a):
+        t = torch.from_numpy(a[:, :, ::-1].copy()).permute(2, 0, 1)[None].float() / 255
+        with torch.inference_mode(): o = n(t)
+        return (o[0].permute(1, 2, 0).clamp(0, 1).numpy()[:, :, ::-1] * 255).astype(np.uint8)
+    return run
+
+if __name__ == "__main__":
+    src, out = Path(sys.argv[1]), Path(sys.argv[3]); part, tot = (int(x) for x in (sys.argv[4:6] or (0, 1)))
+    if tot > 1: import torch; torch.set_num_threads(1); cv2.setNumThreads(1)
+    m = wm_mask(src); up = net(sys.argv[2]); i = 0
+    for name, v, a, d, cy, ch in SEGS:
+        (out / name).mkdir(parents=True, exist_ok=True)
+        # muka: campuran lebih lembut supaya kulit kekal semula jadi
+        w = 0.6 if v == 1 else 0.8
+        for k, f in enumerate(frames(src / f"v{v}.mp4", a, round(d * FPS))):
+            i += 1; p = out / name / f"{k:04d}.jpg"
+            if i % tot != part or p.exists(): continue
+            f = clean(f, m)[cy:cy + ch]
+            if v == 1: f = f[:, ::-1].copy()
+            size = (1080, 1920 if ch == 848 else 1250)
+            hi = cv2.resize(up(f), size, interpolation=cv2.INTER_AREA)
+            lo = cv2.resize(f, size, interpolation=cv2.INTER_LANCZOS4)
+            cv2.imwrite(str(p), cv2.addWeighted(hi, w, lo, 1 - w, 0), [cv2.IMWRITE_JPEG_QUALITY, 96])
