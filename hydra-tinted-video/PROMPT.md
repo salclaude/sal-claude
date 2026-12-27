@@ -65,3 +65,5 @@ Latar hitam dengan cahaya gold lembut di belakang produk, bingkai gold nipis ber
 Balang sebenar (30g: gambar rasmi bertutup; 5g dan 15g: dari video) di atas podium dengan bayang sentuhan; kilat cahaya melintasi balang sekali, zum perlahan 3%.
 Slide akhir: ketiga-tiga saiz + label + "Tekan beg kuning di bawah". Tulisan gold dan hitam sahaja.
 ```
+
+Tajuk depan (terus nampak dari frame pertama): **HYDRA TINTED / ADA 3 SAIZ! / Awak team saiz mana?**
