@@ -53,9 +53,12 @@ def net(path):
     return run
 
 if __name__ == "__main__":
+    BAWAH = "bawah" in sys.argv; sys.argv = [x for x in sys.argv if x != "bawah"]
     src, out = Path(sys.argv[1]), Path(sys.argv[3]); part, tot = (int(x) for x in (sys.argv[4:6] or (0, 1)))
     if tot > 1: import torch; torch.set_num_threads(1); cv2.setNumThreads(1)
     m = wm_mask(src); up = net(sys.argv[2]); i = 0
+    if BAWAH:   # gaya terapung: hanya bahagian bawah klip bahan (yang tadinya di belakang panel)
+        SEGS = [(n + "_bawah", v, a, d, cy + ch - 40, 848 - cy - ch + 40) for n, v, a, d, cy, ch in SEGS if ch != 848]
     for name, v, a, d, cy, ch in SEGS:
         (out / name).mkdir(parents=True, exist_ok=True)
         # muka: campuran lebih lembut supaya kulit kekal semula jadi
@@ -65,7 +68,9 @@ if __name__ == "__main__":
             if i % tot != part or p.exists(): continue
             f = clean(f, m)[cy:cy + ch]
             if v == 1: f = f[:, ::-1].copy()
-            size = (1080, 1920 if ch == 848 else 1250)
+            size = (1080, 1920 if ch == 848 else round(ch * 1250 / 537))
             hi = cv2.resize(up(f), size, interpolation=cv2.INTER_AREA)
             lo = cv2.resize(f, size, interpolation=cv2.INTER_LANCZOS4)
-            cv2.imwrite(str(p), cv2.addWeighted(hi, w, lo, 1 - w, 0), [cv2.IMWRITE_JPEG_QUALITY, 96])
+            res = cv2.addWeighted(hi, w, lo, 1 - w, 0)
+            if BAWAH: res = res[round(40 * 1250 / 537):]     # buang pertindihan
+            cv2.imwrite(str(p), res, [cv2.IMWRITE_JPEG_QUALITY, 96])

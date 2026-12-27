@@ -57,3 +57,10 @@ Keluarkan juga fail .vtt yang sepadan.
 python3 tajam.py <folder v1..v4.mp4> <realesr-general-x4v3.pth> <folder_bingkai>
 python3 bina.py <folder_bingkai> <folder_font_Poppins> output
 ```
+
+### Gaya terapung (tanpa panel putih)
+
+```
+python3 tajam.py <folder v1..v4.mp4> <realesr-general-x4v3.pth> <folder_bingkai> bawah
+GAYA=terapung python3 bina.py <folder_bingkai> <folder_font_Poppins> output
+```

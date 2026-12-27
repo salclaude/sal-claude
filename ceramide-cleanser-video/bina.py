@@ -1,6 +1,6 @@
 """Langkah 2: susun bingkai tajam + teks + slide bahan -> MP4 (tanpa audio) + VTT.
 Guna: python3 bina.py <folder_bingkai> <folder_font_Poppins> <folder_output> [semak]"""
-import subprocess, sys
+import os, subprocess, sys
 from pathlib import Path
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -8,7 +8,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 FR, FT, OUT = map(Path, sys.argv[1:4]); CHECK = len(sys.argv) > 4
 W, H, FPS, WIN = 1080, 1920, 30, 1250
 CREAM, INK, GOLD, YEL, GREY = "#FFFBEF", "#2E2A22", "#A67C1E", "#F6DE5B", "#6B6455"
-NAME = "CHARMS_Ceramide_Cleanser_bahan"
+FLOAT = os.environ.get("GAYA") == "terapung"   # tiada panel putih, tulisan terapung atas klip
+NAME = "CHARMS_Ceramide_Cleanser_bahan" + ("_terapung" if FLOAT else "")
 F = lambda w, s: ImageFont.truetype(str(FT / f"Poppins-{w}.ttf"), s)
 
 # teks penuh skrin: [(teks, saiz, warna)]
@@ -105,11 +106,44 @@ BASE = [panel_base(i) for i in range(5)]
 BPNG, BBASE = bukti_png(), panel_base(None)
 SL = {k: slide_png(i, *v) for i, (k, v) in enumerate(SLIDE.items())}
 
+def extend(top, low=None):   # penuhkan skrin: sambung ke bawah, baki diisi pantulan kabur
+    im = top if low is None else np.vstack([top, low]); h = im.shape[0]
+    if h >= H: return im[:H]
+    ref = cv2.GaussianBlur(im[2 * h - H:][::-1], (0, 0), 24)
+    return np.vstack([im, ref])
+
+gb = np.zeros((H, W, 4), np.uint8); gy = np.clip((np.arange(H) - 960) / 330, 0, 1)
+gb[:, :, 3] = (gy * gy * (3 - 2 * gy) * 160).astype(np.uint8)[:, None]   # gelap lembut di bawah tulisan
+
+def float_png(tag, title, ben, chips=None, checks=None):
+    im = Image.new("RGBA", (W, H)); sh = Image.new("RGBA", (W, H)); d, ds = ImageDraw.Draw(im), ImageDraw.Draw(sh)
+    def T(x, y, t, f, c, a):
+        ds.text((x, y + 4), t, font=f, fill=(0, 0, 0, 200), anchor=a, stroke_width=4, stroke_fill=(0, 0, 0, 200)); d.text((x, y), t, font=f, fill=c, anchor=a)
+    s = 100
+    while d.textlength(title, font=F("ExtraBold", s)) > W - 110: s -= 2
+    if tag: T(W / 2, 1222, tag, F("Bold", 40), YEL, "mm")
+    T(W / 2, 1306, title, F("ExtraBold", s), "#FFFFFF", "mm"); y = 1396
+    if chips: T(W / 2, 1404, "  •  ".join(chips), F("Bold", 44), YEL, "mm"); y = 1450
+    for t in checks or []:
+        x = 330; y0 = y + 4; d.ellipse((x - 24, y0 - 24, x + 24, y0 + 24), fill=YEL)
+        d.line([(x - 11, y0), (x - 3, y0 + 9), (x + 12, y0 - 9)], fill=INK, width=6, joint="curve")
+        T(x + 50, y0 + 2, t, F("SemiBold", 48), "#FFFFFF", "lm"); y += 72
+    for t in ben: T(W / 2, y, t, F("SemiBold", 50), YEL if checks else "#FFFFFF", "ma"); y += 66
+    return np.array(Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)), im))
+
+if FLOAT:
+    SL = {k: float_png(f"BAHAN {i + 1}/5", *v) for i, (k, v) in enumerate(SLIDE.items())}
+    BPNG = float_png(None, BUKTI[0], [BUKTI[2]], checks=BUKTI[1])
+
 def foot(name, i):
     n = len(list((FR / name).glob("*.jpg")))      # klip pendek: main ke belakang selepas tamat
     if i >= n: i = max(2 * n - 2 - i, 0)
     im = cv2.imread(str(FR / name / f"{i:04d}.jpg"))
     if im is None: return None
+    if FLOAT and im.shape[0] < H:
+        low = cv2.imread(str(FR / f"{name}_bawah" / f"{i:04d}.jpg"))
+        if low is None: return None
+        im = extend(im, low)
     gm, sat = GRADE[name]
     im = cv2.LUT(im, (np.linspace(0, 1, 256) ** (1 / gm) * 255).astype(np.uint8))
     hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); hsv[:, :, 1] = np.clip(hsv[:, :, 1] * sat, 0, 255); im = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
@@ -118,20 +152,20 @@ def foot(name, i):
 
 def frame(name, i, n):
     if name == "bukti":
-        t = i / FPS; e = ease((t - .05) / .4); return over(over(photo(t), BBASE), BPNG, e, int((1 - e) * 260))
+        t = i / FPS; e = ease((t - .05) / .4); return over(over(extend(photo(t)[:WIN]), gb) if FLOAT else over(photo(t), BBASE), BPNG, e, int((1 - e) * 260))
     im = foot(name, i)
     if im is None: return None
     t = i / FPS
     if name in FULL:
         im = over(im, g); return over(im, TXT[name], ease(t / .35) if name != "hook" else 1)  # hook terus nampak (thumbnail)
-    k = int(name[1]) - 1; im = over(im, BASE[k]); e = ease((t - .05) / .4)
+    k = int(name[1]) - 1; im = over(im, gb if FLOAT else BASE[k]); e = ease((t - .05) / .4)
     return over(im, SL[name], e, int((1 - e) * 260))
 
 OUT.mkdir(parents=True, exist_ok=True)
 if CHECK:
     th = []
     for n, d in ORDER:
-        idx = [40] if n == "bukti" else sorted(int(p.stem) for p in (FR / n).glob("*.jpg")); idx = [i for i in idx if i >= 15] or idx
+        idx = [40] if n == "bukti" else sorted(int(p.stem) for p in (FR / n).glob("*.jpg")); idx = [i for i in idx if not (FLOAT and n in SLIDE) or (FR / f"{n}_bawah" / f"{i:04d}.jpg").exists()]; idx = [i for i in idx if i >= 15] or idx
         if idx: th.append(cv2.resize(frame(n, idx[len(idx) // 2], 0), (432, 768), interpolation=cv2.INTER_AREA))
     while len(th) % 5: th.append(np.zeros((768, 432, 3), np.uint8))
     Image.fromarray(np.vstack([np.hstack(th[i:i + 5]) for i in range(0, len(th), 5)])).save(OUT / "semak.jpg"); sys.exit()
