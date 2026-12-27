@@ -14,7 +14,7 @@
 ## Caption TikTok
 
 > Baru nak cuba atau dah serasi? Hydra Tinted ada 3 saiz 💛
-> 5gm: 2 minggu • 15gm: 1–2 bulan • 30gm: 2–3 bulan
+> 5gm: 2–3 minggu • 15gm: 4–5 minggu • 30gm: 2–3 bulan
 > Awak team saiz mana? Komen 5, 15 atau 30 👇
 > Tekan beg kuning 🛒
 > #charmscosmeticskincare #charmslover #hydratinted #tintedmoisturiser
@@ -62,8 +62,10 @@ Balang dalam `aset/` sudah siap. Untuk potong semula (`potong.py`), hasilkan fra
 ```
 Selepas hook, masukkan 3 slide produk studio, 3.5s setiap satu, susunan 5g, 15g, 30g. Slide masuk dari kanan.
 Latar hitam dengan cahaya gold lembut di belakang produk, bingkai gold nipis berganda, podium bulat hitam dua tingkat bertepi gold.
-Balang sebenar (30g: gambar rasmi bertutup; 5g dan 15g: dari video) di atas podium dengan bayang sentuhan; kilat cahaya melintasi balang sekali, zum perlahan 3%.
+Balang bertutup dari gambar rasmi 5g, 15g dan 30g di atas podium dengan bayang sentuhan; kilat cahaya melintasi balang sekali, zum perlahan 3%.
 Slide akhir: ketiga-tiga saiz + label + "Tekan beg kuning di bawah". Tulisan gold dan hitam sahaja.
 ```
 
 Tajuk depan (terus nampak dari frame pertama): **HYDRA TINTED / ADA 3 SAIZ! / Awak team saiz mana?**
+
+Tempoh penggunaan versi slide ikut poster rasmi CHARMS: 5gm 2–3 minggu, 15gm 4–5 minggu. 30gm (2–3 bulan) dari video 2.
