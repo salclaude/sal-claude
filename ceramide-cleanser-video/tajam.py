@@ -8,6 +8,9 @@ SEGS = [("hook", 1, 10.0, 3.2, 0, 848), ("intro", 2, 5.6, 2.6, 0, 848),
         ("b1", 3, 8.0, 4.0, 150, 537), ("b2", 3, 5.0, 2.8, 150, 537),
         ("b3", 4, 6.6, 2.8, 170, 537), ("b4", 4, 9.4, 2.8, 170, 537), ("b5", 2, 11.5, 2.8, 150, 537),
         ("manfaat", 1, 24.0, 3.0, 0, 848), ("cta", 1, 27.2, 1.5, 0, 848)]
+# klip pembuka untuk 6 hook (crop 698 = produk dinaikkan, tulisan di bawah)
+HOOK6 = [("h1", 1, 12.6, 3.2, 0, 848), ("h2", 1, 15.8, 3.2, 0, 848), ("h3", 1, 20.0, 3.2, 0, 848),
+         ("h4", 3, 11.7, 3.2, 150, 698), ("h5", 1, 6.4, 3.2, 0, 848), ("h6", 4, 11.7, 3.2, 150, 698)]
 X0, Y0, X1, Y1 = 370, 625, 464, 725     # kawasan watermark kanan
 FPS = 30
 
@@ -54,6 +57,7 @@ def net(path):
 
 if __name__ == "__main__":
     BAWAH = "bawah" in sys.argv; sys.argv = [x for x in sys.argv if x != "bawah"]
+    if "hook6" in sys.argv: SEGS = HOOK6; sys.argv.remove("hook6")
     src, out = Path(sys.argv[1]), Path(sys.argv[3]); part, tot = (int(x) for x in (sys.argv[4:6] or (0, 1)))
     if tot > 1: import torch; torch.set_num_threads(1); cv2.setNumThreads(1)
     m = wm_mask(src); up = net(sys.argv[2]); i = 0

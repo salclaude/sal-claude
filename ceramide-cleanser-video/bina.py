@@ -141,8 +141,8 @@ def foot(name, i):
     im = cv2.imread(str(FR / name / f"{i:04d}.jpg"))
     if im is None: return None
     if FLOAT and im.shape[0] < H:
-        low = cv2.imread(str(FR / f"{name}_bawah" / f"{i:04d}.jpg"))
-        if low is None: return None
+        low = None if name[0] == "h" else cv2.imread(str(FR / f"{name}_bawah" / f"{i:04d}.jpg"))   # klip hook sudah penuh
+        if low is None and name[0] != "h": return None
         im = extend(im, low)
     gm, sat = GRADE[name]
     im = cv2.LUT(im, (np.linspace(0, 1, 256) ** (1 / gm) * 255).astype(np.uint8))

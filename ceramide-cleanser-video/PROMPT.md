@@ -64,3 +64,10 @@ python3 bina.py <folder_bingkai> <folder_font_Poppins> output
 python3 tajam.py <folder v1..v4.mp4> <realesr-general-x4v3.pth> <folder_bingkai> bawah
 GAYA=terapung python3 bina.py <folder_bingkai> <folder_font_Poppins> output
 ```
+
+### 6 hook
+
+```
+python3 tajam.py <folder v1..v4.mp4> <realesr-general-x4v3.pth> <folder_bingkai> hook6
+python3 hook6.py <folder_bingkai> <folder_font_Poppins> output/hook6
+```
