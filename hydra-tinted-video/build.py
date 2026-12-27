@@ -10,7 +10,9 @@ RAW, SR, FONTS = map(Path, sys.argv[1:4]); PREV = [float(x) for x in sys.argv[4:
 D = Path(__file__).parent; OUT = D / "output"; NAMA = "CHARMS_Hydra_Tinted_3_saiz_gold_hitam"
 W, H, FPS, DUR = 1080, 1920, 30, 18.0
 SLIDE = os.environ.get("GAYA") == "slide"
-if SLIDE: NAMA = "CHARMS_Hydra_Tinted_slide_5g_15g_30g"
+TEMPOH = SLIDE and os.environ.get("TEMPOH") == "1"   # TEMPOH=1: papar tempoh penggunaan bawah saiz
+AKH = "_tempoh" if TEMPOH else ""
+if SLIDE: NAMA = "CHARMS_Hydra_Tinted_slide_5g_15g_30g" + AKH
 F = lambda n, s: ImageFont.truetype(str(FONTS / f"Poppins-{n}.ttf"), s)
 HITAM = (14, 11, 8, 255)
 
@@ -24,10 +26,10 @@ S = [
 ]
 if SLIDE:                                    # susun semula: 5gm, 15gm, 30gm
     S[1:4] = [(3.5*k, 3.5*k+3.5, *S[j][2:]) for k, j in ((1, 3), (2, 2), (3, 1))]
-    S[1:4] = [(*x[:3], None, None) for x in S[1:4]]     # slide produk: gambar + label saiz sahaja
+    S[1:4] = [(*x[:3], *(x[3:5] if TEMPOH else (None, None))) for x in S[1:4]]     # slide produk: gambar + label saiz sahaja
     S[0] = (0.0, 3.5, ["HYDRA TINTED", "ADA 3 SAIZ!"], "Yang mana sesuai untuk awak?", None)   # tajuk depan
 LABEL = [("30gm", "2 – 3 bulan"), ("15gm", "1 – 2 bulan"), ("5gm", "2 minggu")]
-if SLIDE: LABEL = [("30gm", ""), ("15gm", ""), ("5gm", "")]
+if SLIDE and not TEMPOH: LABEL = [("30gm", ""), ("15gm", ""), ("5gm", "")]
 
 def emas(w, h):
     k = [(0, (255, 240, 178)), (.42, (247, 205, 92)), (.55, (214, 156, 38)), (.75, (246, 200, 84)), (1, (255, 234, 160))]
@@ -101,7 +103,7 @@ gy, gx = np.mgrid[0:H:4, 0:W:4]; HALO = Image.fromarray((np.exp(-(((gx-540)/430)
 CAHAYA = Image.new("RGB", (W, H), (255, 214, 128))
 
 T = [dict(h=[teks(x, z) for x, z in zip(s[2], ([122 if SLIDE else 82, 138] if i == 0 else [98 if SLIDE else 112] if i == 4 else [230 if SLIDE else 190]))],
-          a=pil(s[3], 50 if i else 48, "hitam") if s[3] else None, b=pil(s[4], 46 if i == 4 else 42, "gold") if s[4] else None) for i, s in enumerate(S)]
+          a=pil(s[3], 54 if TEMPOH and 0 < i < 4 else 50 if i else 48, "hitam") if s[3] else None, b=pil(s[4], 46 if i == 4 or TEMPOH else 42, "gold") if s[4] else None) for i, s in enumerate(S)]
 BESAR = {"30gm": produk("30gm", 690), "15gm": produk("15gm", 600), "5gm": produk("5gm", 440)}
 AKHIR = [(produk("30gm_rasmi" if SLIDE else "30gm", 350 if SLIDE else 330), 540, 835, 1088), *([(produk("15gm_rasmi", 290), 305, 1390, 1550), (produk("5gm_rasmi", 210), 770, 1385, 1550)] if SLIDE else
          [(produk("15gm", 290), 300, 1345, 1575), (produk("5gm", 205), 745, 1375, 1575)])]
@@ -168,15 +170,15 @@ def frame(t):
         for x, y, r, ph, sp in BT:
             v = max(0, math.sin(t*sp+ph))**2; letak(fr, STAR[r], x+off, y - 10*math.sin(t+ph), .4+.6*v, 0, v)
     hd = T[i]; al = keluar
-    ys = [205 if SLIDE else 225, 350] if i == 0 else [350 if SLIDE else 285] if i < 4 else [240]
+    ys = [205 if SLIDE else 225, 350] if i == 0 else [(280 if TEMPOH else 350) if SLIDE else 285] if i < 4 else [240]
     for j, im in enumerate(hd["h"]):
         k = back((u+.12-j*.18)/.35) if i or (j and not SLIDE) else 1     # tajuk pertama terus nampak di frame 0
         letak(fr, im, 540+off, ys[j], .75+.25*k, 0, al*(smooth((u+.12-j*.18)/.2) if i or (j and not SLIDE) else 1))
     q = .4 if i == 0 else .22
-    if hd["a"]: letak(fr, hd["a"], 540+off, (485 if i == 0 else 474 if i < 4 else 372) + (0 if SLIDE and i == 0 else 26*(1-smooth((u-q)/.3))), 1, 0, al*(1 if SLIDE and i == 0 else smooth((u-q)/.3)))
+    if hd["a"]: letak(fr, hd["a"], 540+off, (485 if i == 0 else (488 if TEMPOH else 474) if i < 4 else 372) + (0 if SLIDE and i == 0 else 26*(1-smooth((u-q)/.3))), 1, 0, al*(1 if SLIDE and i == 0 else smooth((u-q)/.3)))
     if hd["b"]:
         q = .5 if i < 4 else 1.1; p = 1 + (.035*max(0, math.sin((u-1.4)*5)) if i == 4 and u > 1.4 else 0)
-        letak(fr, hd["b"], 540, (582 if i < 4 else 486) + 26*(1-smooth((u-q)/.3)), p, 0, al*smooth((u-q)/.3))
+        letak(fr, hd["b"], 540, ((602 if TEMPOH else 582) if i < 4 else 486) + 26*(1-smooth((u-q)/.3)), p, 0, al*smooth((u-q)/.3))
     if BAR: d = ImageDraw.Draw(fr); d.rectangle((0, H-10, W, H), fill=(14, 11, 8)); d.rectangle((0, H-10, W*(t+1/FPS)/DUR, H), fill=(246, 200, 84))
     return fr
 
@@ -191,10 +193,10 @@ OUT.mkdir(exist_ok=True)
 if PREV:
     for t in PREV: frame(t).save(f"{sys.argv[2]}/../prev_{t:05.2f}.png")
     sys.exit()
-(OUT / f"{NAMA}.vtt").write_text(vtt(), encoding="utf-8"); BAR = False; frame(16.6).save(OUT / ("COVER_slide_5g_15g_30g.png" if SLIDE else "COVER_Hydra_Tinted_3_saiz.png"))
+(OUT / f"{NAMA}.vtt").write_text(vtt(), encoding="utf-8"); BAR = False; frame(16.6).save(OUT / (f"COVER_slide_5g_15g_30g{AKH}.png" if SLIDE else "COVER_Hydra_Tinted_3_saiz.png"))
 if SLIDE:
     frame(0).save(OUT / "COVER_depan_tajuk.png")
-    for k in (1, 2, 3): frame(3.5*k+2.6).save(OUT / f"SLIDE_{k}_{S[k][2][0]}.png")
+    for k in (1, 2, 3): frame(3.5*k+2.6).save(OUT / f"SLIDE_{k}_{S[k][2][0]}{AKH}.png")
 BAR = True
 from multiprocessing import Pool
 def by(n): return frame(n/FPS).tobytes()
