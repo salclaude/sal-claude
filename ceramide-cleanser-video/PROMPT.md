@@ -71,3 +71,11 @@ GAYA=terapung python3 bina.py <folder_bingkai> <folder_font_Poppins> output
 python3 tajam.py <folder v1..v4.mp4> <realesr-general-x4v3.pth> <folder_bingkai> hook6
 python3 hook6.py <folder_bingkai> <folder_font_Poppins> output/hook6
 ```
+
+### Video 3D bahan mengelilingi botol (`orbit/`)
+
+```
+python3 orbit/label.py <realesr-general-x4v3.pth> <folder_font: Montserrat.ttf>
+# hidang orbit/, folder font (/fonts) dan node_modules three (/tj) pada satu http.server, kemudian:
+node orbit/render.mjs http://127.0.0.1:8765/orbit/index.html <folder_bingkai> 1080 0 1
+```
