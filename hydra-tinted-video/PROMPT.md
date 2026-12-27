@@ -14,7 +14,7 @@
 ## Caption TikTok
 
 > Baru nak cuba atau dah serasi? Hydra Tinted ada 3 saiz 💛
-> 5gm: 2–3 minggu • 15gm: 4–5 minggu • 30gm: 2–3 bulan
+> 5gm • 15gm • 30gm
 > Awak team saiz mana? Komen 5, 15 atau 30 👇
 > Tekan beg kuning 🛒
 > #charmscosmeticskincare #charmslover #hydratinted #tintedmoisturiser
@@ -68,4 +68,4 @@ Slide akhir: ketiga-tiga saiz + label + "Tekan beg kuning di bawah". Tulisan gol
 
 Tajuk depan (terus nampak dari frame pertama): **HYDRA TINTED / ADA 3 SAIZ! / Awak team saiz mana?**
 
-Tempoh penggunaan versi slide ikut poster rasmi CHARMS: 5gm 2–3 minggu, 15gm 4–5 minggu. 30gm (2–3 bulan) dari video 2.
+Slide produk hanya ada gambar dan label saiz (5gm, 15gm, 30gm), tanpa ayat atau tempoh penggunaan.

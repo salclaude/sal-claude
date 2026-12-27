@@ -24,10 +24,10 @@ S = [
 ]
 if SLIDE:                                    # susun semula: 5gm, 15gm, 30gm
     S[1:4] = [(3.5*k, 3.5*k+3.5, *S[j][2:]) for k, j in ((1, 3), (2, 2), (3, 1))]
-    S[1] = (*S[1][:3], "2 – 3 minggu penggunaan", S[1][4]); S[2] = (*S[2][:3], "4 – 5 minggu penggunaan", S[2][4])   # ikut poster rasmi
+    S[1:4] = [(*x[:3], None, None) for x in S[1:4]]     # slide produk: gambar + label saiz sahaja
     S[0] = (0.0, 3.5, ["HYDRA TINTED", "ADA 3 SAIZ!"], "Awak team saiz mana?", None)   # tajuk depan
 LABEL = [("30gm", "2 – 3 bulan"), ("15gm", "1 – 2 bulan"), ("5gm", "2 minggu")]
-if SLIDE: LABEL = [("30gm", "2 – 3 bulan"), ("15gm", "4 – 5 minggu"), ("5gm", "2 – 3 minggu")]
+if SLIDE: LABEL = [("30gm", ""), ("15gm", ""), ("5gm", "")]
 
 def emas(w, h):
     k = [(0, (255, 240, 178)), (.42, (247, 205, 92)), (.55, (214, 156, 38)), (.75, (246, 200, 84)), (1, (255, 234, 160))]
@@ -100,12 +100,12 @@ def latar(t):                                # footage sama, kabur + hangat, ber
 gy, gx = np.mgrid[0:H:4, 0:W:4]; HALO = Image.fromarray((np.exp(-(((gx-540)/430)**2+((gy-1060)/480)**2)*1.3)*135).astype("uint8")).resize((W, H), Image.BICUBIC)
 CAHAYA = Image.new("RGB", (W, H), (255, 214, 128))
 
-T = [dict(h=[teks(x, z) for x, z in zip(s[2], ([122 if SLIDE else 82, 138] if i == 0 else [98 if SLIDE else 112] if i == 4 else [190]))],
-          a=pil(s[3], 50 if i else 48, "hitam"), b=pil(s[4], 46 if i == 4 else 42, "gold") if s[4] else None) for i, s in enumerate(S)]
+T = [dict(h=[teks(x, z) for x, z in zip(s[2], ([122 if SLIDE else 82, 138] if i == 0 else [98 if SLIDE else 112] if i == 4 else [230 if SLIDE else 190]))],
+          a=pil(s[3], 50 if i else 48, "hitam") if s[3] else None, b=pil(s[4], 46 if i == 4 else 42, "gold") if s[4] else None) for i, s in enumerate(S)]
 BESAR = {"30gm": produk("30gm", 690), "15gm": produk("15gm", 600), "5gm": produk("5gm", 440)}
 AKHIR = [(produk("30gm_rasmi" if SLIDE else "30gm", 350 if SLIDE else 330), 540, 835, 1088), *([(produk("15gm_rasmi", 290), 305, 1390, 1550), (produk("5gm_rasmi", 210), 770, 1385, 1550)] if SLIDE else
          [(produk("15gm", 290), 300, 1345, 1575), (produk("5gm", 205), 745, 1375, 1575)])]
-LB = [pil(f"{a} · {b}", 34, "hitam", 28) for a, b in LABEL]
+LB = [pil(f"{a} · {b}" if b else a, 34 if b else 44, "hitam", 28 if b else 36) for a, b in LABEL]
 STAR = {r: bintang(r) for r in (26, 40, 56)}
 rng = np.random.default_rng(7); BT = [(rng.uniform(70, 940), rng.uniform(640, 1560), int(rng.choice([26, 40, 56])), rng.uniform(0, 6.28), rng.uniform(1.6, 2.8)) for _ in range(11)]
 
@@ -127,7 +127,7 @@ def studio(podium=True):
             L.paste(side, (0, 0), m); ell(cy, rx, ry, fill=(30, 22, 12, 255), outline=(248, 208, 104, 255), width=7); ell(cy, rx-22, ry-8, outline=(236, 190, 84, 90), width=2)
     return Image.alpha_composite(im, L.resize((W, H), Image.LANCZOS)).convert("RGB")
 if SLIDE:
-    LEBAR = {"5gm": 455, "15gm": 610, "30gm": 670}; SB = {}
+    LEBAR = {"5gm": 560, "15gm": 740, "30gm": 750}; SB = {}
     for n, w in LEBAR.items():
         bg = studio(); im = Image.open(D/f"aset/{n}_rasmi.png"); im = im.resize((w, round(im.height*w/im.width)), Image.LANCZOS); by0 = 1470
         s = Image.new("L", (W, H)); ImageDraw.Draw(s).ellipse((540-w*.50, by0-95, 540+w*.50, by0+24), fill=215); bg.paste((4, 3, 2), (0, 0), s.filter(ImageFilter.GaussianBlur(17)))
@@ -168,12 +168,12 @@ def frame(t):
         for x, y, r, ph, sp in BT:
             v = max(0, math.sin(t*sp+ph))**2; letak(fr, STAR[r], x+off, y - 10*math.sin(t+ph), .4+.6*v, 0, v)
     hd = T[i]; al = keluar
-    ys = [205 if SLIDE else 225, 350] if i == 0 else [285] if i < 4 else [240]
+    ys = [205 if SLIDE else 225, 350] if i == 0 else [350 if SLIDE else 285] if i < 4 else [240]
     for j, im in enumerate(hd["h"]):
         k = back((u+.12-j*.18)/.35) if i or (j and not SLIDE) else 1     # tajuk pertama terus nampak di frame 0
         letak(fr, im, 540+off, ys[j], .75+.25*k, 0, al*(smooth((u+.12-j*.18)/.2) if i or (j and not SLIDE) else 1))
     q = .4 if i == 0 else .22
-    letak(fr, hd["a"], 540+off, (485 if i == 0 else 474 if i < 4 else 372) + (0 if SLIDE and i == 0 else 26*(1-smooth((u-q)/.3))), 1, 0, al*(1 if SLIDE and i == 0 else smooth((u-q)/.3)))
+    if hd["a"]: letak(fr, hd["a"], 540+off, (485 if i == 0 else 474 if i < 4 else 372) + (0 if SLIDE and i == 0 else 26*(1-smooth((u-q)/.3))), 1, 0, al*(1 if SLIDE and i == 0 else smooth((u-q)/.3)))
     if hd["b"]:
         q = .5 if i < 4 else 1.1; p = 1 + (.035*max(0, math.sin((u-1.4)*5)) if i == 4 and u > 1.4 else 0)
         letak(fr, hd["b"], 540, (582 if i < 4 else 486) + 26*(1-smooth((u-q)/.3)), p, 0, al*smooth((u-q)/.3))
@@ -184,7 +184,7 @@ BAR = True
 def vtt():
     ts = lambda s: f"00:00:{s:06.3f}"; o = "WEBVTT\n"
     for n, (a, b, h, l2, p) in enumerate(S, 1):
-        o += f"\n{n}\n{ts(a)} --> {ts(b)}\n" + "\n".join([*h, l2, *([p] if p else [])]) + "\n"
+        o += f"\n{n}\n{ts(a)} --> {ts(b)}\n" + "\n".join([*h, *(x for x in (l2, p) if x)]) + "\n"
     return o
 
 OUT.mkdir(exist_ok=True)
