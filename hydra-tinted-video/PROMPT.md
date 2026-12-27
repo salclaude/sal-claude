@@ -71,3 +71,4 @@ Tajuk depan (terus nampak dari frame pertama): **HYDRA TINTED / ADA 3 SAIZ! / Ya
 Slide produk hanya ada gambar dan label saiz (5gm, 15gm, 30gm), tanpa ayat atau tempoh penggunaan.
 
 Versi dengan ayat bawah saiz (tempoh + ayat pendek): tambah `TEMPOH=1` (fail berakhir `_tempoh`).
+Dalam versi `_tempoh`, tulisan dalam kotak hitam berwarna putih; tajuk dan kotak bawah kekal gold.

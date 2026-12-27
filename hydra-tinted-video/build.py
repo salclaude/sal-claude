@@ -55,7 +55,7 @@ def pil(t, size, gaya, pad=38):             # "hitam" = kotak hitam tulisan gold
     b = Image.new("RGBA", (w+P*2, h+P*2)); b.paste(emas(w, h), (P, P), m)
     if gaya == "hitam":
         k = 4; mi = m.resize((w-k*2, h-k*2), Image.LANCZOS); b.paste(Image.new("RGBA", mi.size, HITAM), (P+k, P+k), mi)
-    ImageDraw.Draw(b).text((b.width/2, b.height/2), t, font=f, anchor="mm", fill=(250, 212, 108) if gaya == "hitam" else HITAM)
+    ImageDraw.Draw(b).text((b.width/2, b.height/2), t, font=f, anchor="mm", fill=((255, 255, 255) if TEMPOH else (250, 212, 108)) if gaya == "hitam" else HITAM)
     return bayang(b, 10, 6, .55)
 
 def bintang(r):
