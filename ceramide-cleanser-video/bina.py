@@ -100,7 +100,7 @@ def over(bg, rgba, op=1.0, dx=0):
     o[a:b] = (bg[a:b] * (1 - al) + r[:, :, :3] * al + .5).astype(np.uint8); return o
 
 ease = lambda x: 1 - (1 - min(max(x, 0), 1)) ** 3
-g = np.zeros((H, W, 4), np.uint8); g[:, :, 3] = (np.clip(1 - np.arange(H) / 620, 0, 1) * 150).astype(np.uint8)[:, None]  # gelap lembut di atas
+g = np.zeros((H, W, 4), np.uint8); g[:, :, 3] = (np.clip(1 - np.arange(H) / 620, 0, 1) * (80 if FLOAT else 150)).astype(np.uint8)[:, None]  # gelap lembut di atas
 TXT = {k: full_png(v) for k, v in FULL.items()}
 BASE = [panel_base(i) for i in range(5)]
 BPNG, BBASE = bukti_png(), panel_base(None)
@@ -109,16 +109,16 @@ SL = {k: slide_png(i, *v) for i, (k, v) in enumerate(SLIDE.items())}
 def extend(top, low=None):   # penuhkan skrin: sambung ke bawah, baki diisi pantulan kabur
     im = top if low is None else np.vstack([top, low]); h = im.shape[0]
     if h >= H: return im[:H]
-    ref = cv2.GaussianBlur(im[2 * h - H:][::-1], (0, 0), 24)
+    ref = cv2.GaussianBlur(im[2 * h - H:][::-1], (0, 0), 45)
     return np.vstack([im, ref])
 
 gb = np.zeros((H, W, 4), np.uint8); gy = np.clip((np.arange(H) - 960) / 330, 0, 1)
-gb[:, :, 3] = (gy * gy * (3 - 2 * gy) * 160).astype(np.uint8)[:, None]   # gelap lembut di bawah tulisan
+gb[:, :, 3] = (gy * gy * (3 - 2 * gy) * 80).astype(np.uint8)[:, None]   # gelap lembut di bawah tulisan
 
 def float_png(tag, title, ben, chips=None, checks=None):
     im = Image.new("RGBA", (W, H)); sh = Image.new("RGBA", (W, H)); d, ds = ImageDraw.Draw(im), ImageDraw.Draw(sh)
     def T(x, y, t, f, c, a):
-        ds.text((x, y + 4), t, font=f, fill=(0, 0, 0, 200), anchor=a, stroke_width=4, stroke_fill=(0, 0, 0, 200)); d.text((x, y), t, font=f, fill=c, anchor=a)
+        ds.text((x, y + 4), t, font=f, fill=(0, 0, 0, 255), anchor=a, stroke_width=7, stroke_fill=(0, 0, 0, 255)); d.text((x, y), t, font=f, fill=c, anchor=a)
     s = 100
     while d.textlength(title, font=F("ExtraBold", s)) > W - 110: s -= 2
     if tag: T(W / 2, 1222, tag, F("Bold", 40), YEL, "mm")
