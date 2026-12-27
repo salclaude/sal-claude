@@ -106,6 +106,8 @@ BPNG, BBASE = bukti_png(), panel_base(None)
 SL = {k: slide_png(i, *v) for i, (k, v) in enumerate(SLIDE.items())}
 
 def foot(name, i):
+    n = len(list((FR / name).glob("*.jpg")))      # klip pendek: main ke belakang selepas tamat
+    if i >= n: i = max(2 * n - 2 - i, 0)
     im = cv2.imread(str(FR / name / f"{i:04d}.jpg"))
     if im is None: return None
     gm, sat = GRADE[name]

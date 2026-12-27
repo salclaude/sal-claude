@@ -16,7 +16,7 @@
 | 18.2–21.0 | Video 2 | BAHAN 5/5 · Hydrogenated Lecithin · Bantu kulit terasa lembut & selesa |
 | 21.0–24.0 | Video 1 | Bukan sekadar bersih / *Kulit rasa selesa, kelembapan terjaga* |
 | 24.0–27.4 | Gambar produk | Lembut untuk kulit · Sulfate free · Fragrance free · Colourant free · Dermatologically Tested |
-| 27.4–30.1 | Video 1 (senyum) | Nak cuba? / *Tekan beg kuning* |
+| 27.4–30.1 | Video 1 (senyum, ulang-balik) | Nak cuba? / *Tekan beg kuning* |
 
 ## Caption TikTok
 
