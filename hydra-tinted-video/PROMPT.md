@@ -54,3 +54,14 @@ python3 build.py f up <folder_font_Poppins>
 ```
 
 Balang dalam `aset/` sudah siap. Untuk potong semula (`potong.py`), hasilkan frame 017 dan 060 dengan `full=1`.
+
+## Versi slide produk: 5g, 15g, 30g
+
+`GAYA=slide python3 build.py f up <folder_font_Poppins>` menghasilkan `CHARMS_Hydra_Tinted_slide_5g_15g_30g.mp4` + `.vtt`, cover, dan 3 slide PNG (boleh guna sebagai carousel TikTok).
+
+```
+Selepas hook, masukkan 3 slide produk studio, 3.5s setiap satu, susunan 5g, 15g, 30g. Slide masuk dari kanan.
+Latar hitam dengan cahaya gold lembut di belakang produk, bingkai gold nipis berganda, podium bulat hitam dua tingkat bertepi gold.
+Balang sebenar dari video di atas podium dengan bayang sentuhan; kilat cahaya melintasi balang sekali, zum perlahan 3%.
+Slide akhir: ketiga-tiga saiz + label + "Tekan beg kuning di bawah". Tulisan gold dan hitam sahaja.
+```

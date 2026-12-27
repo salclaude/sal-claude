@@ -1,13 +1,16 @@
 """CHARMS Hydra Tinted: video 3 saiz, tulisan gold + hitam, 18 s, 1080x1920, dengan .vtt sepadan.
-Guna: python3 build.py <folder_frame_asal> <folder_frame_tajam> <folder_font> [saat_pratonton ...]"""
-import math, subprocess, sys
+Guna: python3 build.py <folder_frame_asal> <folder_frame_tajam> <folder_font> [saat_pratonton ...]
+GAYA=slide: slide produk studio hitam + gold, susunan 5gm, 15gm, 30gm (juga eksport 3 slide PNG)."""
+import math, os, subprocess, sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageEnhance
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageEnhance, ImageChops
 
 RAW, SR, FONTS = map(Path, sys.argv[1:4]); PREV = [float(x) for x in sys.argv[4:]]
 D = Path(__file__).parent; OUT = D / "output"; NAMA = "CHARMS_Hydra_Tinted_3_saiz_gold_hitam"
 W, H, FPS, DUR = 1080, 1920, 30, 18.0
+SLIDE = os.environ.get("GAYA") == "slide"
+if SLIDE: NAMA = "CHARMS_Hydra_Tinted_slide_5g_15g_30g"
 F = lambda n, s: ImageFont.truetype(str(FONTS / f"Poppins-{n}.ttf"), s)
 HITAM = (14, 11, 8, 255)
 
@@ -19,6 +22,8 @@ S = [
  (10.5, 14.0, ["5gm"], "Cukup untuk 2 minggu", "Baru nak cuba? Mula di sini"),
  (14.0, 18.0, ["Pilih SAIZ AWAK!"], "Nak yang mana satu?", "Tekan beg kuning di bawah"),
 ]
+if SLIDE:                                    # susun semula: 5gm, 15gm, 30gm
+    S[1:4] = [(3.5*k, 3.5*k+3.5, *S[j][2:]) for k, j in ((1, 3), (2, 2), (3, 1))]
 LABEL = [("30gm", "2 – 3 bulan"), ("15gm", "1 – 2 bulan"), ("5gm", "2 minggu")]
 
 def emas(w, h):
@@ -92,7 +97,7 @@ def latar(t):                                # footage sama, kabur + hangat, ber
 gy, gx = np.mgrid[0:H:4, 0:W:4]; HALO = Image.fromarray((np.exp(-(((gx-540)/430)**2+((gy-1060)/480)**2)*1.3)*135).astype("uint8")).resize((W, H), Image.BICUBIC)
 CAHAYA = Image.new("RGB", (W, H), (255, 214, 128))
 
-T = [dict(h=[teks(x, z) for x, z in zip(s[2], ([82, 138] if i == 0 else [112] if i == 4 else [190]))],
+T = [dict(h=[teks(x, z) for x, z in zip(s[2], ([82, 138] if i == 0 else [98 if SLIDE else 112] if i == 4 else [190]))],
           a=pil(s[3], 50 if i else 48, "hitam"), b=pil(s[4], 46 if i == 4 else 42, "gold") if s[4] else None) for i, s in enumerate(S)]
 BESAR = {"30gm": produk("30gm", 690), "15gm": produk("15gm", 600), "5gm": produk("5gm", 440)}
 AKHIR = [(produk("30gm", 330), 540, 835, 1088), (produk("15gm", 290), 300, 1345, 1575), (produk("5gm", 205), 745, 1375, 1575)]
@@ -100,15 +105,55 @@ LB = [pil(f"{a} · {b}", 34, "hitam", 28) for a, b in LABEL]
 STAR = {r: bintang(r) for r in (26, 40, 56)}
 rng = np.random.default_rng(7); BT = [(rng.uniform(70, 940), rng.uniform(640, 1560), int(rng.choice([26, 40, 56])), rng.uniform(0, 6.28), rng.uniform(1.6, 2.8)) for _ in range(11)]
 
+# ---- slide studio: latar hitam, cahaya gold, bingkai, podium ----
+def studio(podium=True):
+    y, x = np.mgrid[0:H:2, 0:W:2].astype(np.float32)
+    g = np.exp(-(((x-540)/520)**2 + ((y-1010)/560)**2)*1.5)[..., None]; v = np.exp(-(((x-540)/900)**2 + ((y-300)/500)**2))[..., None]
+    a = np.array([13, 10, 7]) + g*np.array([150, 98, 30]) + v*np.array([14, 9, 3]) + np.random.default_rng(1).normal(0, 1.2, g.shape)
+    im = Image.fromarray(a.clip(0, 255).astype("uint8")).resize((W, H), Image.BICUBIC).convert("RGBA")
+    L = Image.new("RGBA", (W*2, H*2)); d = ImageDraw.Draw(L)
+    for k, w, c in ((44, 5, (236, 190, 84, 255)), (62, 2, (236, 190, 84, 150))): d.rounded_rectangle((k*2, k*2+80, W*2-k*2, H*2-k*2-20), 60-k//2, outline=c, width=w)
+    if podium:
+        def ell(cy, rx, ry, **q): d.ellipse(((540-rx)*2, (cy-ry)*2, (540+rx)*2, (cy+ry)*2), **q)
+        for cy, rx, ry, dep in ((1530, 450, 118, 70), (1440, 385, 100, 70)):
+            G = emas(rx*4, 10).resize((rx*4, (dep+ry)*2)); m = Image.new("L", L.size); dm = ImageDraw.Draw(m)
+            dm.ellipse(((540-rx)*2, (cy+dep-ry)*2, (540+rx)*2, (cy+dep+ry)*2), fill=255); dm.rectangle(((540-rx)*2, cy*2, (540+rx)*2, (cy+dep)*2), fill=255)
+            xs = np.linspace(-1, 1, L.width//4); sh = np.interp(np.abs(np.linspace(-W, W, L.width)/(rx*2)*1.0), [0, .3, .62, .8, 1], [.30, .16, .62, .22, .08])
+            col = np.stack([sh*250, sh*196, sh*92], 1); side = Image.fromarray(np.repeat(col[None].clip(0, 255), L.height, 0).astype("uint8")).convert("RGBA")
+            L.paste(side, (0, 0), m); ell(cy, rx, ry, fill=(30, 22, 12, 255), outline=(248, 208, 104, 255), width=7); ell(cy, rx-22, ry-8, outline=(236, 190, 84, 90), width=2)
+    return Image.alpha_composite(im, L.resize((W, H), Image.LANCZOS)).convert("RGB")
+if SLIDE:
+    LEBAR = {"5gm": 390, "15gm": 540, "30gm": 610}; SB = {}
+    for n, w in LEBAR.items():
+        bg = studio(); im = Image.open(D/f"aset/{n}.png"); im = im.resize((w, round(im.height*w/im.width)), Image.LANCZOS); by0 = 1492
+        s = Image.new("L", (W, H)); ImageDraw.Draw(s).ellipse((540-w*.50, by0-95, 540+w*.50, by0+24), fill=215); bg.paste((4, 3, 2), (0, 0), s.filter(ImageFilter.GaussianBlur(17)))
+        bg.paste(im, (540-w//2, by0-im.height), im); SB[n] = (bg, im.getchannel("A"), (540-w//2, by0-im.height))
+    AKHIR_BG = studio(False)
+
+def slide(n, u):                             # zum perlahan + kilat cahaya melintasi balang
+    bg, al, pos = SB[n]; fr = bg.copy(); c = (u-.7)/.9
+    if 0 < c < 1:
+        w, h = al.size; y, x = np.mgrid[0:h, 0:w]; b = np.exp(-(((x + y*.45) - (-.2+1.9*c)*w)/(w*.07))**2)*95
+        fr.paste((255, 246, 220), pos, ImageChops.multiply(al, Image.fromarray(b.astype("uint8"))))
+    z = 1 + .035*smooth(u/3.5); w, h = W/z, H/z
+    return fr.resize((W, H), Image.BICUBIC, box=((W-w)/2, 1180*(1-1/z), (W-w)/2+w, 1180*(1-1/z)+h))
+
 def frame(t):
     i = next(k for k, s in enumerate(S) if t < s[1] or k == 4); a, b = S[i][:2]; u = t - a; keluar = 1 - smooth((t-(b-.22))/.22) if i < 4 else 1
     if t < 3.3: fr = hook(t)
     else:
         fr = latar(max(t, 3.5))
         if t < 3.7: fr = Image.blend(hook(t), fr, smooth((t-3.3)/.4))
-    fr.paste(HB, (0, 0), GELAP)
-    if i: fr.paste(CAHAYA, (0, 0), HALO.point(lambda v: int(v*(.8+.2*math.sin(t*2)))))
-    if 1 <= i <= 3:
+    off = 0
+    if SLIDE and t >= 3.5:                   # slide masuk dari kanan
+        now = AKHIR_BG.copy() if i == 4 else slide(S[i][2][0], u); k = 1 - (1-clamp(u/.38))**3
+        if k < 1:
+            old = hook(t) if i == 1 else slide(S[i-1][2][0], u+3.5); fr = Image.new("RGB", (W, H)); dx = round(W*k); off = W-dx; fr.paste(old, (-dx, 0)); fr.paste(now, (W-dx, 0))
+        else: fr = now
+    elif SLIDE: fr = hook(t)
+    if not (SLIDE and i): fr.paste(HB, (0, 0), GELAP)
+    if i and not SLIDE: fr.paste(CAHAYA, (0, 0), HALO.point(lambda v: int(v*(.8+.2*math.sin(t*2)))))
+    if 1 <= i <= 3 and not SLIDE:
         n = S[i][2][0]; k = back(u/.55); x = 540 + (1-k)*900 - (1-keluar)*900
         letak(fr, BESAR[n], x, 1120 + 12*math.sin(u*2.2), .97+.03*smooth(u/3.5), (1-k)*-14 + 1.6*math.sin(u*1.5))
     if i == 4:
@@ -117,20 +162,21 @@ def frame(t):
             letak(fr, LB[j], x, ly, 1, 0, smooth((u-.45-j*.22)/.25))
     if i:
         for x, y, r, ph, sp in BT:
-            v = max(0, math.sin(t*sp+ph))**2; letak(fr, STAR[r], x, y - 10*math.sin(t+ph), .4+.6*v, 0, v)
+            v = max(0, math.sin(t*sp+ph))**2; letak(fr, STAR[r], x+off, y - 10*math.sin(t+ph), .4+.6*v, 0, v)
     hd = T[i]; al = keluar
     ys = [225, 350] if i == 0 else [285] if i < 4 else [240]
     for j, im in enumerate(hd["h"]):
         k = back((u+.12-j*.18)/.35) if i or j else 1     # tajuk pertama terus nampak di frame 0
-        letak(fr, im, 540, ys[j], .75+.25*k, 0, al*(smooth((u+.12-j*.18)/.2) if i or j else 1))
+        letak(fr, im, 540+off, ys[j], .75+.25*k, 0, al*(smooth((u+.12-j*.18)/.2) if i or j else 1))
     q = .4 if i == 0 else .22
-    letak(fr, hd["a"], 540, (485 if i == 0 else 474 if i < 4 else 372) + 26*(1-smooth((u-q)/.3)), 1, 0, al*smooth((u-q)/.3))
+    letak(fr, hd["a"], 540+off, (485 if i == 0 else 474 if i < 4 else 372) + 26*(1-smooth((u-q)/.3)), 1, 0, al*smooth((u-q)/.3))
     if hd["b"]:
         q = .5 if i < 4 else 1.1; p = 1 + (.035*max(0, math.sin((u-1.4)*5)) if i == 4 and u > 1.4 else 0)
         letak(fr, hd["b"], 540, (582 if i < 4 else 486) + 26*(1-smooth((u-q)/.3)), p, 0, al*smooth((u-q)/.3))
-    d = ImageDraw.Draw(fr); d.rectangle((0, H-10, W, H), fill=(14, 11, 8)); d.rectangle((0, H-10, W*(t+1/FPS)/DUR, H), fill=(246, 200, 84))
+    if BAR: d = ImageDraw.Draw(fr); d.rectangle((0, H-10, W, H), fill=(14, 11, 8)); d.rectangle((0, H-10, W*(t+1/FPS)/DUR, H), fill=(246, 200, 84))
     return fr
 
+BAR = True
 def vtt():
     ts = lambda s: f"00:00:{s:06.3f}"; o = "WEBVTT\n"
     for n, (a, b, h, l2, p) in enumerate(S, 1):
@@ -141,7 +187,10 @@ OUT.mkdir(exist_ok=True)
 if PREV:
     for t in PREV: frame(t).save(f"{sys.argv[2]}/../prev_{t:05.2f}.png")
     sys.exit()
-(OUT / f"{NAMA}.vtt").write_text(vtt(), encoding="utf-8"); frame(16.6).save(OUT / "COVER_Hydra_Tinted_3_saiz.png")
+(OUT / f"{NAMA}.vtt").write_text(vtt(), encoding="utf-8"); BAR = False; frame(16.6).save(OUT / ("COVER_slide_5g_15g_30g.png" if SLIDE else "COVER_Hydra_Tinted_3_saiz.png"))
+if SLIDE:
+    for k in (1, 2, 3): frame(3.5*k+2.6).save(OUT / f"SLIDE_{k}_{S[k][2][0]}.png")
+BAR = True
 from multiprocessing import Pool
 def by(n): return frame(n/FPS).tobytes()
 if __name__ == "__main__":
