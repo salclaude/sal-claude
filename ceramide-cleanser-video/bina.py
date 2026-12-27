@@ -135,7 +135,12 @@ if FLOAT:
     SL = {k: float_png(f"BAHAN {i + 1}/5", *v) for i, (k, v) in enumerate(SLIDE.items())}
     BPNG = float_png(None, BUKTI[0], [BUKTI[2]], checks=BUKTI[1])
 
+ALIAS = {}   # nama babak -> (folder bingkai, bingkai mula, bilangan)
+
 def foot(name, i):
+    if name in ALIAS:
+        d, a, n = ALIAS[name]; i = i % (2 * n - 2); i = a + (i if i < n else 2 * n - 2 - i)
+        return grade(cv2.imread(str(FR / d / f"{i:04d}.jpg")), GRADE[d])
     n = len(list((FR / name).glob("*.jpg")))      # klip pendek: main ke belakang selepas tamat
     if i >= n: i = max(2 * n - 2 - i, 0)
     im = cv2.imread(str(FR / name / f"{i:04d}.jpg"))
@@ -144,7 +149,12 @@ def foot(name, i):
         low = None if name[0] == "h" else cv2.imread(str(FR / f"{name}_bawah" / f"{i:04d}.jpg"))   # klip hook sudah penuh
         if low is None and name[0] != "h": return None
         im = extend(im, low)
-    gm, sat = GRADE[name]
+    return grade(im, GRADE[name])
+
+def grade(im, gs):
+    if im is None: return None
+    gm, sat = gs[:2]
+    if len(gs) > 2: im = np.clip(im * np.array(gs[2]), 0, 255).astype(np.uint8)   # imbangan warna BGR
     im = cv2.LUT(im, (np.linspace(0, 1, 256) ** (1 / gm) * 255).astype(np.uint8))
     hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); hsv[:, :, 1] = np.clip(hsv[:, :, 1] * sat, 0, 255); im = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
     if im.shape[0] < H: im = np.vstack([im, np.full((H - im.shape[0], W, 3), 255, np.uint8)])

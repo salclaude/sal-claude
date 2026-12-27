@@ -11,6 +11,7 @@ SEGS = [("hook", 1, 10.0, 3.2, 0, 848), ("intro", 2, 5.6, 2.6, 0, 848),
 # klip pembuka untuk 6 hook (crop 698 = produk dinaikkan, tulisan di bawah)
 HOOK6 = [("h1", 1, 12.6, 3.2, 0, 848), ("h2", 1, 15.8, 3.2, 0, 848), ("h3", 1, 20.0, 3.2, 0, 848),
          ("h4", 3, 11.7, 3.2, 150, 698), ("h5", 1, 6.4, 3.2, 0, 848), ("h6", 4, 11.7, 3.2, 150, 698)]
+V5_TUKAR = 67      # v5: watermark di kiri sebelum bingkai ini, kemudian di kanan
 X0, Y0, X1, Y1 = 370, 625, 464, 725     # kawasan watermark kanan
 FPS = 30
 
@@ -35,6 +36,13 @@ def wm_mask(src):
     full[Y0:Y1, X0:X1] = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
     return full
 
+def wm_mask_kiri():
+    """Kedudukan kiri watermark (awal klip v5): kawasan tetap, diukur pada klip 464x848."""
+    m = np.zeros((848, 464), np.uint8)
+    cv2.fillPoly(m, [np.array([[31, 385], [40, 385], [48, 392], [48, 402], [42, 403], [41, 415], [34, 422], [24, 422], [18, 415], [18, 405], [24, 398], [31, 397]])], 255)
+    m[425:441, 6:58] = 255; m[445:459, 6:95] = 255
+    return m
+
 def clean(f, m): return cv2.inpaint(f, m, 4, cv2.INPAINT_TELEA)
 
 def net(path):
@@ -57,12 +65,21 @@ def net(path):
 
 if __name__ == "__main__":
     BAWAH = "bawah" in sys.argv; sys.argv = [x for x in sys.argv if x != "bawah"]
+    V5 = "v5" in sys.argv; sys.argv = [x for x in sys.argv if x != "v5"]
     if "hook6" in sys.argv: SEGS = HOOK6; sys.argv.remove("hook6")
     src, out = Path(sys.argv[1]), Path(sys.argv[3]); part, tot = (int(x) for x in (sys.argv[4:6] or (0, 1)))
     if tot > 1: import torch; torch.set_num_threads(1); cv2.setNumThreads(1)
     m = wm_mask(src); up = net(sys.argv[2]); i = 0
     if BAWAH:   # gaya terapung: hanya bahagian bawah klip bahan (yang tadinya di belakang panel)
         SEGS = [(n + "_bawah", v, a, d, cy + ch - 40, 848 - cy - ch + 40) for n, v, a, d, cy, ch in SEGS if ch != 848]
+    if V5:      # klip tudung kuning (v5): bingkai penuh, dibaca berurutan
+        ml = wm_mask_kiri(); (out / "v5").mkdir(parents=True, exist_ok=True)
+        for k, f in enumerate(frames(src / "v5.mp4", 0, 408)):
+            p = out / "v5" / f"{k:04d}.jpg"
+            if p.exists() or not (k < 80 or 85 <= k < 181 or k >= 230): continue
+            f = clean(f, ml if k < V5_TUKAR else m if k > V5_TUKAR else cv2.max(m, ml))[:, ::-1].copy()
+            cv2.imwrite(str(p), cv2.addWeighted(cv2.resize(up(f), (1080, 1920), interpolation=cv2.INTER_AREA), .6, cv2.resize(f, (1080, 1920), interpolation=cv2.INTER_LANCZOS4), .4, 0), [cv2.IMWRITE_JPEG_QUALITY, 96])
+        sys.exit()
     for name, v, a, d, cy, ch in SEGS:
         (out / name).mkdir(parents=True, exist_ok=True)
         # muka: campuran lebih lembut supaya kulit kekal semula jadi

@@ -11,10 +11,13 @@ HOOK = {
     "h1": ("hook1_baca_bahan", ["Selalu baca bahan", "pada cleanser anda?"], "Jom kenal 5 bahan ni", 0, 1.08),
     "h2": ("hook2_5_ceramide", ["5 jenis Ceramide", "dalam satu cleanser?"], "Save video ni untuk refer nanti", 0, 1.08),
     "h3": ("hook3_berminyak_kering", ["Muka berminyak, tapi", "kulit terasa kering?"], "Jom semak bahan cleanser anda", 0, 1.08),
-    "h4": ("hook4_kulit_sensitif", ["Kulit sensitif, susah", "nak cari cleanser?"], "Yang ni lulus patch test 21 hari", 1, 1.25),
+    "h4": ("hook4_kulit_sensitif", ["Kulit sensitif, susah", "nak cari cleanser?"], "Yang ni lulus patch test 21 hari", 0, 1.08),
     "h5": ("hook5_bukan_sekadar_bersih", ["Cuci muka bukan", "sekadar nak bersih"], "Kelembapan pun kena jaga", 0, 1.08),
-    "h6": ("hook6_zinc_pca", ["Kulit berminyak?", "Kenal Zinc PCA"], "Bantu kawal minyak berlebihan", 1, 1.28),
+    "h6": ("hook6_zinc_pca", ["Kulit berminyak?", "Kenal Zinc PCA"], "Bantu kawal minyak berlebihan", 0, 1.08),
 }
+# selang-seli: hook 2, 4, 6 guna klip tudung kuning (v5) untuk hook, manfaat & CTA
+GRADE["v5"] = (1.16, 1.08, (.955, 1.0, 1.02))
+V5 = {"h2": ((85, 96), (285, 78)), "h4": ((230, 96), (85, 78)), "h6": ((0, 80), (285, 78))}
 def low_png(w, y_):
     im = Image.new("RGBA", (W, H)); sh = Image.new("RGBA", (W, H)); d, ds = ImageDraw.Draw(im), ImageDraw.Draw(sh); y = 1230
     for t, s, c, wt in [(t, 84, A, "ExtraBold") for t in w] + [(y_, 52, B, "SemiBold")]:
@@ -27,12 +30,15 @@ def low_png(w, y_):
 HP = {}
 for k, (_, w, y_, low, gm) in HOOK.items():
     GRADE[k] = (gm, 1.04); HP[k] = low_png(w, y_) if low else full_png([(t, 74, A) for t in w] + [(y_, 50, B)])
+def guna(k):      # tetapkan sumber klip untuk video ini
+    ALIAS.clear()
+    if k in V5: (a, n), (b, m) = V5[k]; ALIAS.update({k: ("v5", a, n), "manfaat": ("v5", b, m), "cta": ("v5", 363, 45)})
 def hframe(k, i): return over(over(foot(k, i), gb if HOOK[k][3] else g), HP[k])
 
 if SEMAK:
     th = []
-    for k in HOOK:
-        n = len(list((FR / k).glob("*.jpg"))); th.append(cv2.resize(hframe(k, n // 2), (432, 768), interpolation=cv2.INTER_AREA) if n else np.zeros((768, 432, 3), np.uint8))
+    for k in V5:
+        guna(k); th += [cv2.resize(x, (432, 768), interpolation=cv2.INTER_AREA) for x in (hframe(k, 40), frame("manfaat", 40, 90), frame("cta", 40, 81))]
     Image.fromarray(np.hstack(th)).save(OUT / "semak6.jpg"); sys.exit()
 
 def enc(p):
@@ -41,19 +47,25 @@ def enc(p):
         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", str(p)], stdin=subprocess.PIPE)
 def done(p): p.stdin.close(); assert p.wait() == 0
 
-X, NH = 7, 96; body = ORDER[1:]; tmp = OUT / "_badan.mp4"
-p = enc(tmp); prev = None                                   # badan (sekali sahaja), bermula selepas crossfade hook
-for name, d in body:
-    n = round(d * FPS)
-    for i in range(n):
-        if prev is None and i < X: continue
-        fr = frame(name, i, n); assert fr is not None, (name, i)
-        if prev is not None and i < X: a = (i + 1) / (X + 1); fr = cv2.addWeighted(prev, 1 - a, fr, a, 0)
-        p.stdin.write(fr.tobytes())
-    prev = fr
-done(p)
+X, NH = 7, 96; body = ORDER[1:]
+PILIH = os.environ.get("HOOK", "").split() or list(HOOK)     # contoh: HOOK="h2 h4 h6"
+def badan(tmp):                                             # bermula selepas crossfade hook
+    p = enc(tmp); prev = None
+    for name, d in body:
+        n = round(d * FPS)
+        for i in range(n):
+            if prev is None and i < X: continue
+            fr = frame(name, i, n); assert fr is not None, (name, i)
+            if prev is not None and i < X: a = (i + 1) / (X + 1); fr = cv2.addWeighted(prev, 1 - a, fr, a, 0)
+            p.stdin.write(fr.tobytes())
+        prev = fr
+    done(p)
+siap = {}
 ts = lambda s: f"00:00:{s:06.3f}"
-for k, (nm, w, y_, *_) in HOOK.items():
+for k in PILIH:
+    nm, w, y_, *_ = HOOK[k]; guna(k); kunci = str(ALIAS.get("manfaat"))
+    if kunci not in siap: siap[kunci] = OUT / f"_badan{k}.mp4"; badan(siap[kunci])
+    tmp = siap[kunci]
     hp = OUT / f"_{k}.mp4"; p = enc(hp)
     for i in range(NH): fr = hframe(k, i); p.stdin.write(fr.tobytes())
     for i in range(X): a = (i + 1) / (X + 1); p.stdin.write(cv2.addWeighted(fr, 1 - a, frame("intro", i, 0), a, 0).tobytes())
@@ -68,4 +80,4 @@ for k, (nm, w, y_, *_) in HOOK.items():
     t = 0; v = ["WEBVTT\n"]
     for j, (d, L) in enumerate(cues, 1): v.append(f"{j}\n{ts(t)} --> {ts(t + d)}\n" + "\n".join(L) + "\n"); t += d
     Path(f"{out}.vtt").write_text("\n".join(v), encoding="utf-8"); hp.unlink(); lst.unlink(); print(out)
-tmp.unlink()
+[q.unlink() for q in siap.values()]
