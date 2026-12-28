@@ -204,4 +204,8 @@ window.draw = t => {
     for (const [q, b, h, p] of sea) { const v = q.attributes.position; for (let k = 0; k < v.count; k++) { const y = b[k * 3 + 1] / h + .5; v.setX(k, b[k * 3] + Math.sin(t * 1.1 + p + y * 2.6) * .42 * y * y); v.setZ(k, Math.cos(t * .8 + p + y * 2) * .3 * y * y); } v.needsUpdate = true; }
     bub.forEach((b, i) => { const k = .018 * Math.sin(t * 2.6 + i * 2); b.b.scale.set(1 + k, 1 - k, 1 + k); }); }
   cp.render(); return true; };
+// ?sprite=1: satu bahan dalam buih sahaja, latar hitam/putih (alpha dikira di masuk_muka.py)
+window.sprite = (i, ang, white, px) => { fg.children.forEach(o => { o.visible = o === bub[i].g || !!o.isLight; }); const b = bub[i], c = new THREE.OrthographicCamera(-b.r * 1.06, b.r * 1.06, b.r * 1.06 * H / W, -b.r * 1.06 * H / W, .1, 60);
+  b.g.position.set(0, 0, 0); b.g.scale.setScalar(1); b.l.visible = false; b.inn.rotation.y = ang; b.b.rotation.y = -ang; c.position.set(0, 0, 20); front.position.set(2, 4, 10); side.position.set(-8, 4, -4);
+  rn.setRenderTarget(null); rn.setClearColor(white ? 0xffffff : 0, 1); rn.clear(); rn.render(fg, c); const k = document.createElement('canvas'); k.width = k.height = px; k.getContext('2d').drawImage(rn.domElement, 0, (H - W) / 2, W, W, 0, 0, px, px); return k.toDataURL('image/png'); };
 window.ready = true;

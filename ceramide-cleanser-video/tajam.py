@@ -76,7 +76,7 @@ if __name__ == "__main__":
         ml = wm_mask_kiri(); (out / "v5").mkdir(parents=True, exist_ok=True)
         for k, f in enumerate(frames(src / "v5.mp4", 0, 408)):
             p = out / "v5" / f"{k:04d}.jpg"
-            if p.exists() or not (k < 80 or 85 <= k < 181 or k >= 230): continue
+            if p.exists(): continue
             f = clean(f, ml if k < V5_TUKAR else m if k > V5_TUKAR else cv2.max(m, ml))[:, ::-1].copy()
             cv2.imwrite(str(p), cv2.addWeighted(cv2.resize(up(f), (1080, 1920), interpolation=cv2.INTER_AREA), .6, cv2.resize(f, (1080, 1920), interpolation=cv2.INTER_LANCZOS4), .4, 0), [cv2.IMWRITE_JPEG_QUALITY, 96])
         sys.exit()

@@ -80,3 +80,35 @@ node orbit/render.mjs http://127.0.0.1:8765/orbit/index.html <folder_bingkai> 10
 Versi dalam air: tambah `?air=1` pada URL (`.../orbit/index.html?air=1`).
 
 Versi bahan masuk satu demi satu: `?air=1&masuk=1`, kemudian tulisan dengan `python3 masuk.py <masuk.mp4> <folder_font> <keluar.mp4>`.
+
+## Prompt: pegang botol + bahan 3D masuk macam video air
+
+```
+Video TikTok 9:16, 1080x1920, ~15 saat, 30fps, tanpa audio. Guna klip asal saya pegang botol CHARMS Ceramide Hybrid
+Gentle Cleanser. Kekalkan muka, tudung, tangan, botol dan label seperti asal. Flip jika tulisan produk terbalik.
+Tambah 3 bahan 3D, setiap satu di dalam buih air lutsinar yang berkilat:
+1) 5X Ceramides = molekul emas-putih-merah  2) Zinc PCA = mineral perak  3) Betaine = bit merah.
+Gerakan setiap bahan: masuk dari tepi atau bawah sambil berpusing laju, berhenti besar di hadapan dada ~2 saat,
+kemudian mengecil dan mengelilingi saya dalam orbit senget: lalu di BELAKANG kepala dan bahu, dan di HADAPAN dada.
+Bahan tidak boleh menutup muka. Buih udara kecil naik perlahan di latar belakang sahaja.
+Teks Poppins Bold putih + satu baris kuning #F6DE5B di bahagian atas:
+0-2.3s  Apa ada dalam cleanser ni? / Jom kenal 3 bahan utama
+2.8-5.4s  5X Ceramides (NP, NS, AS, AP, EOP) / Bantu kekalkan kelembapan & sokong skin barrier
+5.8-8.4s  Zinc PCA / Bantu kawal minyak berlebihan
+8.8-11.4s  Betaine / Bantu kekalkan kelembapan semasa mencuci
+11.8-15s  Nak cuba? / Tekan beg kuning (ketiga-tiga bahan mengelilingi saya)
+DNA CHARMS: Ilmu, Integriti, Manfaat. Ayat lembut, tiada overclaim.
+```
+
+## Prompt: bahan masuk satu demi satu dalam air (botol sahaja)
+
+```
+Video 3D 9:16, 1080x1920, ~17 saat, tanpa audio. Botol CHARMS Ceramide Hybrid Gentle Cleanser terapung di atas pentas batu
+di dasar laut: air biru kehijauan, sinar matahari dari permukaan, cahaya beralun pada pasir, rumpai laut dan buih udara naik.
+Label botol mesti tajam dan ejaannya tepat. Tajuk pembuka: "APA ADA DALAM CLEANSER NI?".
+Satu demi satu, bahan 3D dalam buih kaca berpusing masuk dari kanan/kiri, berhenti besar di sebelah botol, kemudian mengelilingi botol:
+5X Ceramides (molekul emas), Zinc PCA (mineral perak), Betaine (bit merah). Nama dan satu manfaat di bahagian atas.
+Penutup: ketiga-tiga bahan mengelilingi botol + "Nak cuba? Tekan beg kuning".
+```
+
+Bina: `node orbit/sprite.mjs <url>?air=1 <sprite>` → `python3 topeng.py v5.mp4 selfie_multiclass_256x256.tflite topeng.npy` → `python3 masuk_muka.py <bingkai> <font> output <sprite> topeng.npy`
