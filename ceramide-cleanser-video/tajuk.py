@@ -2,7 +2,7 @@
 import subprocess, sys, tempfile, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 src, ft, out = sys.argv[1:4]
-BARIS = [("5 BAHAN", 128, "#FFE14A"), ("DALAM SATU CLEANSER", 74, "#FFFFFF")]
+BARIS = [("3 BAHAN", 128, "#FFE14A"), ("DALAM SATU CLEANSER", 74, "#FFFFFF")]
 im = Image.new("RGBA", (1080, 1920)); sh = Image.new("RGBA", im.size); d, e = ImageDraw.Draw(im), ImageDraw.Draw(sh); y = 190
 for t, sz, c in BARIS:
     f = ImageFont.truetype(f"{ft}/Poppins-Bold.ttf", sz)

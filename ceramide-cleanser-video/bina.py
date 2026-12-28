@@ -22,12 +22,10 @@ FULL = {
 # slide bahan: tajuk, manfaat, cip
 SLIDE = {
     "b1": ("5X Ceramides", ["Bantu kekalkan kelembapan", "& sokong skin barrier"], ["NP", "NS", "AS", "AP", "EOP"]),
-    "b2": ("Betaine", ["Bantu kekalkan kelembapan", "semasa mencuci"], None),
     "b3": ("Zinc PCA", ["Bantu kawal minyak", "berlebihan"], None),
-    "b4": ("Glycerin", ["Bantu tarik & simpan", "kelembapan pada kulit"], None),
-    "b5": ("Hydrogenated Lecithin", ["Bantu kulit terasa lembut", "& selesa"], None),
+    "b2": ("Betaine", ["Bantu kekalkan kelembapan", "semasa mencuci"], None),
 }
-ORDER = [("hook", 3.2), ("intro", 2.6), ("b1", 4.0), ("b2", 2.8), ("b3", 2.8), ("b4", 2.8), ("b5", 2.8), ("manfaat", 3.0), ("bukti", 3.4), ("cta", 2.7)]
+ORDER = [("hook", 3.2), ("intro", 2.6), ("b1", 4.0), ("b3", 3.2), ("b2", 3.2), ("manfaat", 3.0), ("bukti", 3.4), ("cta", 2.7)]
 # (kecerahan gamma, tepuan) ikut klip supaya gelap/terang sekata
 GRADE = {"hook": (1.08, 1.03), "intro": (1.12, 1.05), "b1": (1.25, 1.05), "b2": (1.25, 1.05), "b3": (1.28, 1.05),
          "b4": (1.28, 1.05), "b5": (1.12, 1.05), "manfaat": (1.08, 1.03), "cta": (1.08, 1.03)}
@@ -50,7 +48,7 @@ def panel_base(k):
     ImageDraw.Draw(sh).rounded_rectangle((0, WIN - 76, W, H + 60), 56, fill=(30, 20, 0, 120))
     im = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)), im); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, WIN - 60, W, H + 60), 56, fill=CREAM)
-    n = 5 if k is not None else 0; x = W / 2 - (n * 16 + 40 + (n - 1) * 18) / 2          # titik kemajuan
+    n = len(SLIDE) if k is not None else 0; x = W / 2 - (n * 16 + 40 + (n - 1) * 18) / 2          # titik kemajuan
     for i in range(n):
         w = 56 if i == k else 16
         d.rounded_rectangle((x, 1664, x + w, 1680), 8, fill=GOLD if i == k else "#E6DBB8"); x += w + 18
@@ -58,7 +56,7 @@ def panel_base(k):
     return np.array(im)
 
 def slide_png(k, title, ben, chips):
-    im = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(im); tag = f"BAHAN {k + 1}/5"; f = F("Bold", 34)
+    im = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(im); tag = f"BAHAN {k + 1}/{len(SLIDE)}"; f = F("Bold", 34)
     w = d.textlength(tag, font=f) + 60
     d.rounded_rectangle((W / 2 - w / 2, 1222, W / 2 + w / 2, 1282), 30, fill=YEL)
     d.text((W / 2, 1253), tag, font=f, fill=INK, anchor="mm")
@@ -102,7 +100,7 @@ def over(bg, rgba, op=1.0, dx=0):
 ease = lambda x: 1 - (1 - min(max(x, 0), 1)) ** 3
 g = np.zeros((H, W, 4), np.uint8); g[:, :, 3] = (np.clip(1 - np.arange(H) / 620, 0, 1) * (80 if FLOAT else 150)).astype(np.uint8)[:, None]  # gelap lembut di atas
 TXT = {k: full_png(v) for k, v in FULL.items()}
-BASE = [panel_base(i) for i in range(5)]
+BASE = [panel_base(i) for i in range(len(SLIDE))]
 BPNG, BBASE = bukti_png(), panel_base(None)
 SL = {k: slide_png(i, *v) for i, (k, v) in enumerate(SLIDE.items())}
 
@@ -132,7 +130,7 @@ def float_png(tag, title, ben, chips=None, checks=None):
     return np.array(Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)), im))
 
 if FLOAT:
-    SL = {k: float_png(f"BAHAN {i + 1}/5", *v) for i, (k, v) in enumerate(SLIDE.items())}
+    SL = {k: float_png(f"BAHAN {i + 1}/{len(SLIDE)}", *v) for i, (k, v) in enumerate(SLIDE.items())}
     BPNG = float_png(None, BUKTI[0], [BUKTI[2]], checks=BUKTI[1])
 
 ALIAS = {}   # nama babak -> (folder bingkai, bingkai mula, bilangan)
@@ -168,7 +166,7 @@ def frame(name, i, n):
     t = i / FPS
     if name in FULL:
         im = over(im, g); return over(im, TXT[name], ease(t / .35) if name != "hook" else 1)  # hook terus nampak (thumbnail)
-    k = int(name[1]) - 1; im = over(im, gb if FLOAT else BASE[k]); e = ease((t - .05) / .4)
+    k = list(SLIDE).index(name); im = over(im, gb if FLOAT else BASE[k]); e = ease((t - .05) / .4)
     return over(im, SL[name], e, int((1 - e) * 260))
 
 OUT.mkdir(parents=True, exist_ok=True)

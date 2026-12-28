@@ -4,7 +4,7 @@ DNA CHARMS: Ilmu • Integriti • Manfaat. Dakwaan ikut info produk dan tulisan
 
 ## Hook 1 · Selalu baca bahan pada cleanser anda?
 SELALU BACA BAHAN PADA CLEANSER ANDA? 🔍
-Jom kenal 5 bahan dalam CHARMS Ceramide Hybrid Gentle Cleanser: 5X Ceramides, Betaine, Zinc PCA, Glycerin dan Hydrogenated Lecithin. Bila tahu fungsi, senang nak pilih ✨
+Jom kenal 3 bahan dalam CHARMS Ceramide Hybrid Gentle Cleanser: 5X Ceramides, Zinc PCA dan Betaine. Bila tahu fungsi, senang nak pilih ✨
 Tekan beg kuning 🛒
 #charmscosmeticskincare #charmslover #ceramidecleanser #ilmukulit #skincareingredients
 
@@ -28,7 +28,7 @@ Tekan beg kuning 🛒
 
 ## Hook 5 · Cuci muka bukan sekadar nak bersih
 CUCI MUKA BUKAN SEKADAR NAK BERSIH 💧
-Kita juga nak kulit rasa selesa dan kelembapan terjaga. Sebab tu ada 5X Ceramides, Betaine dan Glycerin dalam cleanser ni ✨
+Kita juga nak kulit rasa selesa dan kelembapan terjaga. Sebab tu ada 5X Ceramides, Zinc PCA dan Betaine dalam cleanser ni ✨
 Tekan beg kuning 🛒
 #charmscosmeticskincare #charmslover #ceramidecleanser #rutinskincare #pencucimuka
 

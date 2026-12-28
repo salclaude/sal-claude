@@ -8,7 +8,7 @@ exec(Path(__file__).with_name("bina.py").read_text(encoding="utf-8").split("\nmp
 A, B = "#FFFFFF", YEL
 # (nama fail, [baris putih], baris kuning, tulisan di bawah?, gamma)
 HOOK = {
-    "h1": ("hook1_baca_bahan", ["Selalu baca bahan", "pada cleanser anda?"], "Jom kenal 5 bahan ni", 0, 1.08),
+    "h1": ("hook1_baca_bahan", ["Selalu baca bahan", "pada cleanser anda?"], "Jom kenal 3 bahan ni", 0, 1.08),
     "h2": ("hook2_5_ceramide", ["5 jenis Ceramide", "dalam satu cleanser?"], "Save video ni untuk refer nanti", 0, 1.08),
     "h3": ("hook3_berminyak_kering", ["Muka berminyak, tapi", "kulit terasa kering?"], "Jom semak bahan cleanser anda", 0, 1.08),
     "h4": ("hook4_kulit_sensitif", ["Kulit sensitif, susah", "nak cari cleanser?"], "Yang ni lulus patch test 21 hari", 0, 1.08),
