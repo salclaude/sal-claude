@@ -78,3 +78,5 @@ node orbit/render.mjs http://127.0.0.1:8765/orbit/index.html <folder_bingkai> 10
 ```
 
 Versi dalam air: tambah `?air=1` pada URL (`.../orbit/index.html?air=1`).
+
+Versi bahan masuk satu demi satu: `?air=1&masuk=1`, kemudian tulisan dengan `python3 masuk.py <masuk.mp4> <folder_font> <keluar.mp4>`.

@@ -176,16 +176,26 @@ const fin = new ShaderPass({ uniforms: { ut: { value: 0 }, tDiffuse: { value: nu
 cp.addPass(new OutputPass());
 
 // ---------- gerakan: babak 1 (0-7s) masuk + mengelilingi; babak 2 (7-13s) dari depan, berakhir pada pentas
-window.DUR = 13; const CUT = 7;
+// ?masuk=1: bahan masuk satu demi satu (berpusing masuk -> berhenti di depan -> mengelilingi botol)
+const MASUK = Q.has('masuk'), TM = [2.7, 6.5, 10.0], TK = [6.0, 9.5, 13.0];   // masa masuk & masa ke orbit
+window.DUR = MASUK ? 17 : 13; const CUT = MASUK ? 99 : 7;
 window.draw = t => {
   const two = t >= CUT, k = two ? sm(CUT - .6, 12.4, t) : sm(-.8, CUT + .4, t);
-  const D = two ? L(33, 27.5, k) : L(36, 28, k), az = two ? L(-.1, .0, k) : L(-.42, .62, k), cy = two ? L(3.2, .4, k) : L(4, 1.6, k), ty = two ? L(-.3, -1.3, k) : L(-.8, -.3, k);
+  let D = two ? L(33, 27.5, k) : L(36, 28, k), az = two ? L(-.1, .0, k) : L(-.42, .62, k), cy = two ? L(3.2, .4, k) : L(4, 1.6, k), ty = two ? L(-.3, -1.3, k) : L(-.8, -.3, k);
+  if (MASUK) { const q = t / DUR; D = L(35, 30.5, sm(0, 1, q)); az = -.3 * Math.cos(q * Math.PI * 1.6); cy = L(3.4, 1.4, q); ty = L(.2, .5, q); }
   cam.position.set(Math.sin(az) * D, cy, Math.cos(az) * D); cam.lookAt(0, ty, 0); cam.updateMatrixWorld();
   const by = L(-3.9, two ? -4.35 : -3.9, two ? k : 0) + Math.sin(t * 1.3) * .12; bot.position.y = by; bot.rotation.y = az * .72 + Math.sin(t * .7) * .1; plateG.rotation.y = az * .8;
   front.position.set(Math.sin(az + .35) * 10, 5, Math.cos(az + .35) * 10); side.position.set(Math.sin(az - 1.9) * 10, 4, Math.cos(az - 1.9) * 10);
   const spin = two ? .8 * (DUR - t) : -t * .8, OR = 3.2;
   for (const [i, b] of bub.entries()) { const a = b.ph + spin; b.g.position.set(Math.sin(a) * OR, b.y + Math.sin(t * 1.1 + i * 1.7) * .22 - (two ? .3 * k : 0), Math.cos(a) * OR * .95); b.inn.rotation.y = t * .55 + i; b.b.rotation.y = -b.inn.rotation.y;
     const dz = Math.sin(a) * Math.sin(az) + Math.cos(a) * Math.cos(az); b.l.material.opacity = sm(-.75, .1, dz); b.b.renderOrder = 8 + Math.round((dz + 1) * 4); b.l.renderOrder = 30; }
+  if (MASUK) bub.forEach((b, i) => {
+    const R = V(Math.cos(az), 0, -Math.sin(az)), Fw = V(Math.sin(az), 0, Math.cos(az)), sx = i % 2 ? -1 : 1, u = (t - TM[i]) / 1.5, e = 1 - Math.pow(1 - Math.min(Math.max(u, 0), 1), 3), o = sm(TK[i], TK[i] + 1.2, t);
+    b.g.visible = u > 0; if (u <= 0) return;
+    const at = (x, y, z) => V(0, y, 0).addScaledVector(R, x).addScaledVector(Fw, z), sp = (1 - e) * 3.2, an = e * Math.PI * 3;
+    const front = at(sx * L(9.5, 2.25, e) + Math.sin(an) * sp, L(3.5, -.6, e) + Math.cos(an) * sp + Math.sin(t * 1.4) * .12, 6.5 + Math.cos(an) * sp * .8);
+    const orb = b.g.position.clone(); orb.y -= .8; b.g.position.lerpVectors(front, orb, o); b.g.scale.setScalar(L(1.32, 1, o));
+    b.inn.rotation.y = t * .8 + i + (1 - e) * 9; b.b.rotation.y = -b.inn.rotation.y; b.l.material.opacity *= o; if (o < 1) b.b.renderOrder = 13; });
   for (let i = 0; i < dn; i++) { const [a, r, y, s, p] = ds[i], yy = ((y + t * s + 9) % 24) - 9; dp.set([Math.sin(a + t * .05) * r, yy, Math.cos(a + t * .05) * r], i * 3); } dg.attributes.position.needsUpdate = true;
   bays.forEach(([a, g]) => { g.visible = Math.cos(a - az) < .3; }); people.forEach((p, i) => { p.rotation.y = az; }); beam.material.uniforms.t.value = t; ut.value = t; fin.uniforms.ut.value = t;
   if (AIR) { bays.forEach(([, g]) => { g.visible = false; }); bot.rotation.z = Math.sin(t * .9) * .035; bot.rotation.x = Math.sin(t * .75 + 1) * .025;
