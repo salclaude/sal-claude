@@ -38,3 +38,9 @@ Font Montserrat (dan Italic) variable dari Google Fonts:
 ```
 python3 build.py <video1.mp4> <video2.mp4> output <folder_font>
 ```
+
+## Versi dengan suara asal (`output/CHARMS_Tinted_Moisturiser_YES_suara.mp4`)
+
+```
+ffmpeg -i output/CHARMS_Tinted_Moisturiser_YES.mp4 -i <video1.mp4> -map 0:v -map 1:a -c:v copy -af "highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100,apad" -c:a aac -b:a 192k -t 14.933 -movflags +faststart output/CHARMS_Tinted_Moisturiser_YES_suara.mp4
+```
