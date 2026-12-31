@@ -49,7 +49,7 @@ Teks dan masa ikut fail VTT: [tampal VTT di sini]
 |---|---|
 | Kenapa makeup cepat pecah? | Cuba semak hidrasi kulit dulu |
 | Sehari suntuk dalam aircond? | Kulit pun boleh rasa dahaga |
-| Malas pakai banyak lapis? | Pagi kelam-kabut, satu krim je |
+| Malas pakai banyak lapis? | Pagi kelam-kabut, nak cepat siap |
 
 ## 4. Caption
 
@@ -60,10 +60,34 @@ Ada 3 saiz, tekan beg kuning 🛒
 
 #charmscosmeticskincare #hydrafresh #kulitdahaga #tintedmoisturiser #charmslover
 
+### Caption hook 2
+
+KENAPA MAKEUP CEPAT PECAH? 💄
+Cuba semak hidrasi kulit dulu. Bila kulit terasa lembap, makeup nampak lebih kemas. Hydra Fresh ada pelembap, tint dan SPF50+ PA++++ dalam satu krim.
+Takut tak serasi? Cuba saiz 5g dulu 💛 Tekan beg kuning 🛒
+
+#charmscosmeticskincare #hydrafresh #makeuppecah #tintedmoisturiser #charmslover
+
+### Caption hook 3
+
+SEHARI SUNTUK DALAM AIRCOND? ❄️
+Kulit pun boleh rasa dahaga. Hydra Fresh dengan Aloe Vera, Olive Oil & Vitamin E bantu kulit terasa lembap dan selesa.
+Takut tak serasi? Cuba saiz 5g dulu 💛 Tekan beg kuning 🛒
+
+#charmscosmeticskincare #hydrafresh #kulitkering #aircond #tintedmoisturiser
+
+### Caption hook 4
+
+MALAS PAKAI BANYAK LAPIS? 🙋‍♀️
+Pelembap + tint + SPF50+ PA++++ dalam satu krim. Senang untuk pagi yang kelam-kabut!
+Takut tak serasi? Cuba saiz 5g dulu 💛 Tekan beg kuning 🛒
+
+#charmscosmeticskincare #hydrafresh #rutinpagi #tintedmoisturiser #spf50
+
 ## 5. Bina semula
 
 ```bash
 V=jualan OUT=frames node shot.js r 0 1 510
 ```
 
-Langkah penuh ada dalam README.md.
+Tambah `HOOK=2`, `3` atau `4` untuk hook lain. Langkah penuh ada dalam README.md.

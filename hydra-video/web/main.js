@@ -126,4 +126,7 @@ if(JUAL){show('j0',-.6,2.7,t);show('j1',2.7,5.2,t);show('b0',5.2,7.0,t);show('b1
   document.getElementById('btn').style.transform=`scale(${1+.045*Math.sin((t-14.2)*5.2)})`}
  else{show('hook',-.6,3.3,t);show('b0',3.2,4.95,t);show('b1',5.4,7.15,t);show('b2',7.6,9.35,t);show('end',10.1,99,t);}
  return true};
-await document.fonts.load('800 80px P');await document.fonts.load('700 80px P');await document.fonts.load('600 80px P');await document.fonts.load('500 80px P');window.ready=true;
+await document.fonts.load('800 80px P');await document.fonts.load('700 80px P');await document.fonts.load('600 80px P');await document.fonts.load('500 80px P');// ?h=2..4 : tukar hook babak pertama (lalai: muka berminyak)
+const HOOK={2:['Kenapa makeup<br><span class=g>cepat pecah?</span>','Cuba semak hidrasi kulit dulu'],3:['Sehari suntuk<br><span class=g>dalam aircond?</span>','Kulit pun boleh rasa dahaga'],4:['Malas pakai<br><span class=g>banyak lapis?</span>','Pagi kelam-kabut, nak cepat siap']}[new URLSearchParams(location.search).get('h')];
+if(HOOK){const e=document.getElementById('j0').children;e[0].innerHTML=HOOK[0];e[1].textContent=HOOK[1]}
+window.ready=true;
