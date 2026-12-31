@@ -96,23 +96,25 @@ floor.material.blending=T.CustomBlending;floor.material.blendSrc=T.OneFactor;flo
 const comp=new EffectComposer(R,new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:4}));
 comp.addPass(new RenderPass(S,cam));comp.addPass(new UnrealBloomPass(new T.Vector2(W/2,H/2),.28,.5,1.0));comp.addPass(new OutputPass());
 // ---------- garis masa
-export const DUR=12.5;const A=TAU/3;
+// ?v=jualan : versi 17 s dengan teks jualan (masalah > penyelesaian > bahan > cuba 5g > CTA)
+const JUAL=new URLSearchParams(location.search).get('v')=='jualan';window.DUR=JUAL?17:12.5;
+const scene=t=>JUAL?(t<5.2?t*3.2/5.2:t-2):t;const A=TAU/3;
 function phase(t){ // bahan mana di depan (0 aloe,1 olive,2 vit E)
- let p=-2.6+2.6*(1-Math.pow(1-cl(t/3.1),1.8)); p+=ss(4.75,5.55,t)+ss(6.95,7.75,t)+ss(9.2,11.4,t)*1.6;
+ const st=JUAL?4.6:2.6;let p=-st+st*(1-Math.pow(1-cl(t/3.1),1.8)); p+=ss(4.75,5.55,t)+ss(6.95,7.75,t)+ss(9.2,11.4,t)*1.6;
  return p+(t>3.1?.03*Math.sin((t-3.1)*1.4):0)}
 const show=(id,a,b,t)=>{const e=document.getElementById(id),k=ss(a,a+.35,t)*(1-ss(b-.3,b,t));e.style.opacity=k;e.style.transform=`translateY(${(1-ss(a,a+.45,t))*36}px)`};
-window.seek=t=>{
- const land=ss(9.4,11,t),bob=Math.sin(t*1.5)*.045*(1-land),by=mix(2.12,TOP+B/2+.002,land)+bob;
- box.position.set(0,by,0);box.rotation.y=mix(-.42+.75*ss(0,3.1,t)+.1*Math.sin(t*.9)*(1-land),-.3,land);box.rotation.x=.05*(1-land);
- const push=ss(0,3.3,t);
- const d=mix(mix(10.6,8.3,push),7.5,land),ca=.1*Math.sin(t*.45-.5)*(1-land*.6);
- cam.position.set(Math.sin(ca)*d,mix(mix(2.6,2.35,push),1.95,land),Math.cos(ca)*d);cam.lookAt(0,mix(mix(2.2,1.78,push),1.72,land),0);cam.updateMatrixWorld();
- const p=phase(t),out=ss(9.5,11.6,t);
+window.seek=t=>{const s=scene(t);
+ const land=ss(9.4,11,s),bob=Math.sin(t*1.5)*.045*(1-land),by=mix(2.12,TOP+B/2+.002,land)+bob;
+ box.position.set(0,by,0);box.rotation.y=mix(-.42+.75*ss(0,3.1,s)+.1*Math.sin(t*.9)*(1-land),-.3,land);box.rotation.x=.05*(1-land);
+ const push=ss(0,3.3,s);
+ const d=mix(mix(10.6,8.3,push),JUAL?8.5:7.5,land),ca=.1*Math.sin(t*.45-.5)*(1-land*.6);
+ cam.position.set(Math.sin(ca)*d,mix(mix(2.6,2.35,push),1.95,land),Math.cos(ca)*d);cam.lookAt(0,mix(mix(2.2,1.78,push),JUAL?1.6:1.72,land),0);cam.updateMatrixWorld();
+ const p=phase(s),out=ss(9.5,11.6,s);
  const place=(b,ang,r,cy,tilt,sc)=>{const x=Math.sin(ang)*r,z=Math.cos(ang)*r;b.g.position.set(x,cy-z*tilt,z*1.0);b.g.scale.setScalar(sc);b.g.quaternion.copy(cam.quaternion);
   b.m.material.uniforms.t.value=t;if(b.p){b.p.rotation.z=.1*Math.sin(t*1.1+ang);b.p.rotation.y=.28*Math.sin(t*.8+ang*2)}};
  main.forEach((b,i)=>{let a=(p-i)*A+ca;let q=Math.cos(a);place(b,a,1.3+out*.12,by+.08+out*.75+Math.sin(t*1.3+i*2)*.04,.62-out*.42,(.8+.32*ss(.75,1,q)*(1-out))*ss(-.9+i*.1,.3+i*.1,t));
-  const e=ss(9.4+i*.12,11+i*.12,t);b.g.position.lerp(new T.Vector3((i-1)*.93,by+(i==1?1.34:1.12)+.035*Math.sin(t*1.6+i*2),.1),e)});
- sub.forEach((b,i)=>{let a=(p-i-.5)*A;place(b,a,1.36+out*.1,by+.38+out*.5+Math.sin(t*1.6+i*3)*.07,.78,ss(-.7+i*.15,.6+i*.15,t)*(1-ss(9.4,10.4,t)))});
+  const e=ss(9.4+i*.12,11+i*.12,s);b.g.position.lerp(new T.Vector3((i-1)*.93,by+(i==1?1.34:1.12)+.035*Math.sin(t*1.6+i*2),.1),e)});
+ sub.forEach((b,i)=>{let a=(p-i-.5)*A;place(b,a,1.36+out*.1,by+.38+out*.5+Math.sin(t*1.6+i*3)*.07,JUAL?.55:.78,ss(-.7+i*.15,.6+i*.15,t)*(1-ss(9.4,10.4,s)))});
  tiny.forEach(b=>place(b,b.a+t*b.v,b.rr,.7+((b.y+t*b.v)%3.2),0,ss(0,.4,((b.y+t*b.v)%3.2))*(1-ss(2.8,3.2,(b.y+t*b.v)%3.2))));
  for(let i=0;i<N;i++){const [a,r,y,v,q]=base[i];pp[i*3]=Math.sin(a+t*v)*r+.05*Math.sin(t+q);pp[i*3+1]=(y+t*v*1.5)%6;pp[i*3+2]=Math.cos(a+t*v)*r}pg.attributes.position.needsUpdate=true;ptM.uniforms.t.value=t;ptM.uniforms.g.value=1+land*.6;
  glow.position.set(0,by,-1.2);glow.quaternion.copy(cam.quaternion);glow.material.uniforms.k.value=.13+.08*land;beams.forEach(b=>b.material.uniforms.b.value=.9+.35*land+.05*Math.sin(t*2));
@@ -120,6 +122,8 @@ window.seek=t=>{
  mcam.position.y*=-1;const e=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion);mcam.up.set(0,1,0);mcam.lookAt(mcam.position.x+e.x,mcam.position.y-e.y,mcam.position.z+e.z);mcam.updateMatrixWorld();
  floor.visible=mir.visible=pts.visible=false;R.setRenderTarget(rt);R.clear();R.render(S,mcam);R.setRenderTarget(null);floor.visible=mir.visible=pts.visible=true;
  comp.render();
- show('hook',-.6,3.3,t);show('b0',3.2,4.95,t);show('b1',5.4,7.15,t);show('b2',7.6,9.35,t);show('end',10.1,99,t);
+if(JUAL){show('j0',-.6,2.7,t);show('j1',2.7,5.2,t);show('b0',5.2,7.0,t);show('b1',7.4,9.2,t);show('b2',9.6,11.4,t);show('j2',11.5,13.7,t);show('end',13.8,99,t);show('cta',14.2,99,t);
+  document.getElementById('btn').style.transform=`scale(${1+.045*Math.sin((t-14.2)*5.2)})`}
+ else{show('hook',-.6,3.3,t);show('b0',3.2,4.95,t);show('b1',5.4,7.15,t);show('b2',7.6,9.35,t);show('end',10.1,99,t);}
  return true};
 await document.fonts.load('800 80px P');await document.fonts.load('700 80px P');await document.fonts.load('600 80px P');await document.fonts.load('500 80px P');window.ready=true;
