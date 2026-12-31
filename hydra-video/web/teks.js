@@ -1,0 +1,7 @@
+// Hasilkan teks telus (PNG) untuk babak footage
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});
+await p.route('**/main.js',r=>r.abort());await p.goto('http://127.0.0.1:8123/index.html');
+const G='linear-gradient(rgba(20,10,5,.62),rgba(20,10,5,.5) 24%,transparent 40%)'; // gelapkan langit supaya teks jelas
+const T={teks1:['Muka berminyak tapi<br>rasa <span class=g>kering?</span>','Mungkin kulit tengah dahaga',G],teks2:['Kenapa makeup<br><span class=g>cepat pecah?</span>','Cuba semak hidrasi kulit dulu',G],demo1:['Yang ni ada<br><span class=g>SPF50+ PA++++</span>','Pelembap + tint dalam satu krim',G],demo2:['Nak keluar rumah?<br><span class=g>Pakai dulu!</span>','SPF50+ bantu lindungi kulit dari sinaran UV',G],teks3:['Sehari suntuk<br><span class=g>dalam aircond?</span>','Kulit pun boleh rasa dahaga'],teks4:['Malas pakai<br><span class=g>banyak lapis?</span>','Pagi kelam-kabut, nak cepat siap'],teks_demo:['Sapu, ratakan,<br><span class=g>terus siap!</span>','Kemasan nampak natural']};
+for(const k in T){await p.evaluate(([a,c,g])=>{document.documentElement.style.background='transparent';document.body.style.background=g||'transparent';const e=document.getElementById('j0');e.style.opacity=1;e.children[0].innerHTML=a;e.children[1].textContent=c},T[k]);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:`../${k}.png`,omitBackground:true})}
+await b.close()})()

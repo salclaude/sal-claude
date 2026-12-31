@@ -91,3 +91,12 @@ V=jualan OUT=frames node shot.js r 0 1 510
 ```
 
 Tambah `HOOK=2`, `3` atau `4` untuk hook lain. Langkah penuh ada dalam README.md.
+
+## 6. Versi gabung (footage orang + kotak Hydra 3D)
+
+Susunan: hook atas footage → bahan 3D → footage demo → cuba 5g → tekan beg kuning.
+
+- Hook 1 & 2: `web/gabung_suara.sh <footage> <folder frame 3D> <folder teks> <1|2> <output.mp4>` (suara asal kekal)
+- Hook 3 & 4: `web/gabung.sh <footage> <folder frame 3D> <folder teks> <3|4> <output.mp4>` (tanpa bunyi)
+
+Teks PNG dibuat dengan `node teks.js` semasa server tempatan berjalan. Masa potongan dalam skrip khusus untuk footage asal.
