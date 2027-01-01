@@ -30,7 +30,8 @@ Dalam `CHARMS-AI-STUDIO/`, semak `node_modules/` dan `.venv/`. Jika tiada, minta
    bahagian gelap atau goyang, dan bahan yang kurang. Status 02.
 4. **Transkripsi:** jalankan Whisper secara lokal dengan timestamp setiap perkataan, bahasa `ms`.
    Whisper kadang-kadang tidak menulis "urm" atau "aaa", jadi semak juga jeda dalam audio.
-   Transkrip hanya untuk memilih babak, bukan untuk subtitle. Status 03.
+   Transkrip digunakan untuk memilih babak dan menulis subtitle.
+   Berikan audio kepada `faster-whisper` sebagai array (nyahkod dengan FFmpeg). Semak promosi lapuk. Status 03.
 5. **Hook:** pilih hook terkuat (3–4 saat) dan terangkan sebabnya.
 6. **Storyboard:** tulis `storyboard.md` dengan masa, babak, teks skrin, visual dan posisi.
 7. **Cadangan:** senaraikan teks skrin, visual ingredient, kesan visual dan draf caption post.
@@ -39,11 +40,15 @@ Dalam `CHARMS-AI-STUDIO/`, semak `node_modules/` dan `.venv/`. Jika tiada, minta
    Guna FFmpeg untuk memotong, menukar HDR ke SDR dan menyeragamkan audio.
    Semak arahan sebenar dengan `npx hyperframes --help` sebelum menggunakannya. Status 05.
 9. **Semakan teknikal:** `python3 templates/studio.py qc <video>`. Periksa juga frame untuk safe zone,
-   ayat terpotong, ejaan, muka dan packaging, tiada muzik dan tiada subtitle.
+   ayat terpotong, ejaan, muka dan packaging, tiada muzik, dan subtitle betul.
 10. **Preview:** render `preview/preview.mp4` dan hantar kepada pengguna bersama `caption.md`. Status 06.
 11. **Kelulusan:** tunggu founder meluluskan dengan jelas. Perubahan direkod sebagai status 07.
     Selepas lulus: `python3 templates/studio.py approve <nama> "<ayat kelulusan founder>"` (status 08).
     Jalankan `gate`, render final ke `exports/`, jalankan `qc`, kemudian tetapkan status 09.
+
+## Contoh pembina video
+`templates/hydra_conversion.py` menghasilkan 20 preview daripada satu set footage.
+Footage mirror (selfie) perlu di-`hflip` supaya label produk boleh dibaca.
 
 ## Jika alat tiada
 Beritahu apa yang kurang dan minta kebenaran sebelum memasang apa-apa.

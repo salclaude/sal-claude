@@ -16,7 +16,8 @@ merah `#E8263C`, hitam `#111111`, putih `#FFFFFF`.
 Beritahu pengguna apabila warna sementara digunakan.
 
 ## 3. Tipografi
-Font rasmi: **[PLACEHOLDER]**. Sementara: Poppins (digunakan dalam video terdahulu).
+Font rasmi: **[PLACEHOLDER]**. Cadangan semasa: Playfair Display (tajuk) dan Poppins (teks sokongan),
+dengan krim `#FBF6EC`, coklat gelap `#3A2A22` dan emas `#B8924A`.
 
 | Peringkat | Gaya | Saiz pada 1080×1920 |
 |---|---|---|
@@ -47,7 +48,12 @@ Font rasmi: **[PLACEHOLDER]**. Sementara: Poppins (digunakan dalam video terdahu
 - **Hook:** 3–4 saat, berdasarkan pain, solution, target audience atau promo (promo yang disahkan sahaja).
 - **Isi:** setiap point dipaparkan 3–4 saat supaya sempat dibaca.
 - Buang "urm", "aaa", senyap panjang, ulangan dan babak janggal.
-- **Jangan letak subtitle.** Subtitle dibuat dalam TikTok. Teks pada skrin hanya hook, point isi dan CTA.
+- **Subtitle dan teks pada skrin: perlu** (arahan baharu founder). Letak terus dalam video, dalam safe zone.
+- Setiap video ada: visual masalah kulit, visual hiperpigmentasi atau pendedahan UV, demo Mami,
+  visual setiap ingredient yang disebut, dan footage produk yang disebut.
+- Transition lembut. CTA berdurasi 3 saat, ringkas, dengan sebab, contoh "Tekan beg kuning sekarang."
+- Video conversion: kurang daripada 20 saat.
+- Sijil dan footage founder (kilang, pembentangan kajian) digunakan apabila ayat memerlukannya.
 - Manusia di hadapan dengan background di belakang: manusia **di sebelah kiri**, teks di sebelah kanan.
 - Jangan flip video semata-mata untuk pindahkan orang ke kiri, kerana label produk akan terbalik.
 - Apabila ingredient disebut (contoh minyak zaitun atau minyak kelapa dara), paparkan visual bahan asal
@@ -58,7 +64,7 @@ Font rasmi: **[PLACEHOLDER]**. Sementara: Poppins (digunakan dalam video terdahu
 ## 8. Audio
 - **Tiada muzik background.** Muzik ditambah di TikTok.
 - Kekalkan suara asal, bersihkan bunyi bising dan seragamkan kelantangan (sasaran sekitar -14 LUFS).
-- Sound effect tidak digunakan kecuali diminta.
+- Sound effect lembut, feminin dan elegan (chime dan whoosh) pada transition.
 - Footage B-roll tanpa suara dieksport dengan audio AAC senyap.
 
 ## 9. Format video

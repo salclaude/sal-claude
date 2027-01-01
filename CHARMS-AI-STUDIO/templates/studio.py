@@ -88,7 +88,7 @@ def qc(video):
         "H.264": v.get("codec_name") == "h264",
         "yuv420p": v.get("pix_fmt") == "yuv420p",
         "Audio AAC": a.get("codec_name") == "aac",
-        "Tiada trek subtitle": "subtitle" not in s,
+        "Tiada trek subtitle berasingan": "subtitle" not in s,
         "MP4": video.lower().endswith(".mp4"),
     }
     for k, ok in checks.items():

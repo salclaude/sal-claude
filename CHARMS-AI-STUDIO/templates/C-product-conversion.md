@@ -11,3 +11,5 @@ Identiti brand: ikut `../CLAUDE.md`.
 | 23–27 s | Tawaran yang disahkan dan CTA, contoh "Tekan beg kuning sekarang." |
 
 Harga dan promosi hanya daripada rujukan rasmi semasa. Jika tiada, jangan paparkan.
+
+Tempoh kurang daripada 20 saat. Subtitle, transition lembut dan visual masalah, UV serta ingredient wajib ada.
