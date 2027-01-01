@@ -10,3 +10,5 @@ audio-library/*
 *.m4a
 *.wav
 __pycache__/
+node_modules/
+.venv/

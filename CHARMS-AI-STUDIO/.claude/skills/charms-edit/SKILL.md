@@ -8,6 +8,18 @@ description: Edit video CHARMS daripada footage founder, LIVE, demo produk atau 
 Baca `CHARMS-AI-STUDIO/CLAUDE.md` dahulu. Semua path di bawah bermula dari folder `CHARMS-AI-STUDIO/`.
 Tanya satu soalan pada satu masa. Jangan hasilkan final video secara automatik.
 
+## Persediaan (sekali bagi setiap komputer atau sesi cloud baharu)
+Dalam `CHARMS-AI-STUDIO/`, semak `node_modules/` dan `.venv/`. Jika tiada, minta kebenaran dahulu, kemudian:
+`npm ci` dan `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
+(Windows: `.venv\Scripts\pip`). Tetapkan `HYPERFRAMES_NO_TELEMETRY=1` sebelum menggunakan HyperFrames.
+
+- Transkripsi: `faster-whisper`, model `small`, `compute_type="int8"`, `language="ms"`, `word_timestamps=True`.
+  Jika muat turun model disekat, tetapkan `HF_HUB_DISABLE_XET=1`.
+- Render: `npx hyperframes check <folder>` kemudian `npx hyperframes render <folder> --fps 30 -o <video>`.
+  Salin `node_modules/gsap/dist/gsap.min.js` ke folder composition (jangan guna CDN).
+- Render tanpa elemen audio tidak mempunyai trek audio. Tambah audio senyap dengan FFmpeg
+  (`-f lavfi -i anullsrc -shortest -c:v copy -c:a aac`) sebelum `qc`.
+
 ## Langkah
 1. **Footage:** tanya atau periksa folder footage. Buat projek dengan
    `python3 templates/studio.py new <nama>`, kemudian **salin** footage ke `projects/<nama>/media/`.
