@@ -1,0 +1,12 @@
+# Repo ini public: semua media peribadi tidak dimasukkan ke git.
+raw-footage/*
+reference-videos/*
+projects/*
+exports/*
+audio-library/*
+!*/README.md
+*.mov
+*.mp4
+*.m4a
+*.wav
+__pycache__/

@@ -1,0 +1,7 @@
+# Nama produk: [ISI]
+- Ingredient utama (ikut label rasmi): [ISI]
+- Dakwaan yang dibenarkan, dengan sumber: [ISI]
+- Nombor notifikasi KKM dan status halal: [ISI]
+- Harga dan promosi semasa, dengan tarikh tamat: [ISI]
+- Cara guna: [ISI]
+- Target audience: [ISI]
