@@ -54,7 +54,7 @@ CARDS = {
     "sunB": ("vs/2449742826282873479.mp4", 0.5, "crop=720:680:0:440,"),
     "olive": ("olive.mp4", 0.0, "crop=720:680:0:180,"), "oliveoil": ("olive.mp4", 7.6, "crop=720:680:0:430,"),
     "aloe": ("bahan_ig3976.mp4", 2.6, "crop=720:680:0:110,"),
-    "vite": ("bahan_ig4035.mp4", 10.2, "crop=436:410:70:606,"),
+    "vite": ("bahan_ig4035.mp4", 7.3, "crop=436:410:70:606,"),
 }
 
 F1 = "SPF50+ PA++++ bantu lindungi kulit daripada sinaran UV."
@@ -88,7 +88,7 @@ V = [
     ("Nak solek ringkas untuk pergi kerja?", "demoC", "compare", "hyper", "demoA", None, "sizeA", C3, True),
     ("Tengok tekstur ni dulu!", "texA", "sunB", "uv", "demoB", F5, "holdC", C5, False),
     ("Kenapa jeragat susah nak disorok?", "compare", "triggers", "trig", "demoD", F3, "jarC", C2, False),
-    ("Umur 30-an, dah mula jaga kulit?", "holdC", "face", "hyper", "demoB", F6, "jarD", C1, False),
+    ("Umur 30-an, dah mula jaga kulit?", "holdC", "compare", "hyper", "demoB", F6, "jarD", C1, False),
     ("Moisturiser dan sunscreen berasingan?", "texB", "sunA", "uvab", "demoC", None, "jarB", C3, True),
     ("Duduk tepi tingkap sepanjang hari?", "sunB", "compare", "cloud", "demoD", F6, "sizeB", C4, False),
     ("Nak kulit nampak segar tanpa solek tebal?", "demoD", "melano", "trig", "demoA", F3, "texC", C5, False),
@@ -165,9 +165,9 @@ def build(i, spec):
         els.append(f'<div id="{id}" class="clip o" style="z-index:{z}" data-start="{start}" data-duration="{dur}">{html}</div>')
         if anim: js.append(f'tl.fromTo("#{id} .in",{{opacity:0,y:36}},{{opacity:1,y:0,duration:.45,stagger:.12,ease:"power3.out"}},{round(start + .12, 2)});')
 
-    def bg(id, start, dur, z):
+    def bg(id, start, dur, z, fade=True):
         over(id, start, dur, z, '<div class="bg"></div>', anim=False)
-        js.append(f'tl.fromTo("#{id}",{{opacity:0}},{{opacity:1,duration:.3}},{start});')
+        if fade: js.append(f'tl.fromTo("#{id}",{{opacity:0}},{{opacity:1,duration:.3}},{start});')
 
     def foot(key, k):
         src, ss, vf = FOOT[key]
@@ -181,7 +181,7 @@ def build(i, spec):
     # 1 Hook
     head = f'<div class="eyebrow in">CHARMS</div><h1 class="in">{escape(hook)}</h1>'
     if hv in CARDS:
-        bg("b1", 0, length(0), 10); video("v1", card(hv, length(0)), 0, length(0), "cardv", 11)
+        bg("b1", 0, length(0), 10, fade=False); video("v1", card(hv, length(0)), 0, length(0), "cardv", 11, fade=False)
         over("o1", 0, length(0), 12, f'<div class="box top">{head}</div><div class="note">Ilustrasi pendidikan.</div>', anim=False)
     else:
         video("v1", foot(hv, 0), 0, length(0), "full", 11, fade=False)
