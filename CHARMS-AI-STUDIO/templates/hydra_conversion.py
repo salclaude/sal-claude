@@ -46,6 +46,10 @@ FOOT = {
     "texC": ("raw_doc6174.mp4", 14.0, "crop=394:700:35:148,"),
     "sizeA": ("raw_hydra1.mp4", 0.0, ""), "sizeB": ("raw_hydra1.mp4", 1.2, ""),
 }
+# Sally sapu dalam kereta: potong bar hitam bawah dan watermark di kanan
+CAR = "delogo=x=2:y=430:w=175:h=215:enable='lt(t,3.5)',crop=945:1680:0:0,"
+FOOT["carA"] = ("car/sally_kereta.mov", 0.0, CAR)
+FOOT["carB"] = ("car/sally_kereta.mov", 3.9, CAR)
 # Visual kad: (fail, mula, crop)
 CARDS = {
     "face": ("vs/-3616591219478952971.mp4", 0.0, "crop=720:660:0:190,"),
@@ -86,7 +90,7 @@ V = [
     ("Hari mendung, perlu ke sunscreen?", "jarB", "triggers", "cloud", "demoB", F1, "texB", C1, False),
     ("Bibit jeragat mula nampak?", "face", "compare", "trig", "demoD", F3, "sizeB", C2, False),
     ("Selalu lupa pakai sunscreen?", "holdB", "sunB", "uvab", "demoA", F2, "jarA", C4, False),
-    ("Kerap memandu waktu tengah hari?", "sunA", "melano", "dark", "demoC", F4, "texC", C1, False),
+    ("Kerap memandu waktu tengah hari?", "carA", "melano", "dark", "carB", F4, "texC", C1, False),
     ("Nak solek ringkas untuk pergi kerja?", "demoC", "compare", "hyper", "demoA", None, "sizeA", C3, True),
     ("Tengok tekstur ni dulu!", "texA", "sunB", "uv", "demoB", F5, "holdC", C5, False),
     ("Kenapa jeragat susah nak disorok?", "compare", "triggers", "trig", "demoD", F3, "jarC", C2, False),
