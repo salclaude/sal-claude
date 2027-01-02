@@ -50,6 +50,15 @@ FOOT = {
 CAR = "delogo=x=2:y=430:w=175:h=215:enable='lt(t,3.5)',crop=945:1680:0:0,"
 FOOT["carA"] = ("car/sally_kereta.mov", 0.0, CAR)
 FOOT["carB"] = ("car/sally_kereta.mov", 3.9, CAR)
+# Rakaman produk tambahan untuk video 21-25
+for key, src, ss in (("lidA", "IMG_6407.mov", 0.3), ("swirlA", "IMG_6411.mov", 1.0), ("swirlB", "IMG_6411.mov", 19.0),
+                     ("handA", "p8946.mp4", 3.0), ("stackA", "IMG_6383.mov", 0.3), ("boxA", "p7491.mp4", 2.0),
+                     ("trio", "IMG_6419.mov", 1.0), ("boxB", "p6058.mp4", 3.5), ("boxC", "p9014.mp4", 5.0),
+                     ("stackB", "IMG_6391.mov", 0.5)):
+    FOOT[key] = (f"car/{src}", ss, "")
+FOOT["demoE"] = ("raw_doc6091.mp4", 1.8, WM + "hflip,")
+FOOT["demoF"] = ("raw_doc6091.mp4", 5.0, WM + "hflip,")
+FOOT["demoG"] = ("raw_doc6091.mp4", 8.0, WM + "hflip,")
 # Visual kad: (fail, mula, crop)
 CARDS = {
     "face": ("vs/-3616591219478952971.mp4", 0.0, "crop=720:660:0:190,"),
@@ -101,6 +110,11 @@ V = [
     ("Muka berminyak tapi rasa kering?", "jarD", "melano", "dark", "demoB", F5, "holdA", C2, False),
     ("Pipi berjeragat, dah guna sunscreen?", "face", "sunA", "uv", "demoC", F4, "texA", C1, False),
     ("Sunscreen, moisturiser dan BB cream sekali?", "jarC", "sunB", "dark", "demoA", None, "holdB", C4, True),
+    ("Jeragat makin ketara lepas berpanas?", "lidA", "melano", "dark", "carB", F1, "swirlB", C1, False),
+    ("Nak tengok tekstur dia dekat-dekat?", "swirlA", "sunB", "uv", "demoE", F5, "trio", C5, False),
+    ("Pagi sibuk, nak yang senang?", "handA", "triggers", "trig", "demoF", F2, "boxB", C4, False),
+    ("Warna kulit nampak tak sekata?", "stackA", "compare", "hyper", "carA", F3, "boxC", C2, False),
+    ("Dah sapu sunscreen pagi ni?", "boxA", "sunA", "cloud", "demoG", F4, "stackB", C1, False),
 ]
 VOICE_SUBS = [(0.0, 1.7, "Dalam ni ada tiga function."), (1.8, 3.9, "Dalam ni ada moisturiser, sunscreen dan juga BB cream."),
               (4.0, 6.9, "Tak payah lagi nak beli asing-asing, jimat poket korang.")]
@@ -119,7 +133,7 @@ def audio_assets():
     n = np.random.default_rng(1).normal(0, 1, int(sr * .6))
     n = np.convolve(n, np.ones(24) / 24, "same")
     save("whoosh.wav", n * np.sin(np.linspace(0, np.pi, len(n))) ** 2 * .45)
-    for name, src, ss, dur in (("suara.wav", "raw_0b87.mp4", 4.2, 6.9), ("cta.wav", "raw_copy698.mp4", 5.9, 1.9)):
+    for name, src, ss, dur in (("suara.wav", "raw_0b87.mp4", 4.2, 6.9), ("cta.wav", "raw_copy698.mp4", 5.9, 1.38)):
         ff("-ss", ss, "-t", dur, "-i", M / src, "-vn", "-af",
            f"highpass=f=80,loudnorm=I=-15:TP=-1.5,afade=t=in:d=0.05,afade=t=out:st={dur - .15}:d=0.15", "-ar", 44100, A / name)
     for pkg, f in (("playfair-display", "playfair-display-latin-700-normal"), ("poppins", "poppins-latin-500-normal"),
@@ -219,7 +233,7 @@ def build(i, spec):
     over("o5", st[4], 3.0, 52, '<div class="box bottom"><h2 class="in">Hydra Fresh Tinted Moisturiser</h2>'
          f'<p class="in">{escape(why)}</p><div class="in" style="margin-top:20px"><span class="btn">Tekan beg kuning sekarang.</span></div></div>')
     if i % 3 == 0:
-        els.append(f'<audio id="ct" src="assets/cta.wav" data-start="{round(st[4] + .4, 2)}" data-duration="1.9" data-volume="1"></audio>')
+        els.append(f'<audio id="ct" src="assets/cta.wav" data-start="{round(st[4] + .4, 2)}" data-duration="1.38" data-volume="1"></audio>')
 
     # Transisi dan bunyi lembut
     for k in range(1, 5):
@@ -245,7 +259,8 @@ def build(i, spec):
 # Maksimum 5 hashtag: 3 hashtag brand, 1 produk, 1 masalah kulit
 TAGS = "#charmscosmeticskincare #charmslover #charmshalaljakim #hydrafreshtintedmoisturiserspf50"
 PROBLEM = ("jeragat pigmentasi tompokgelap pigmentasi kulitterbakar pigmentasi sinaranuv jeragat penuaankulit jeragat "
-           "pigmentasi pigmentasi jeragat pigmentasi kulitterbakar pigmentasi pigmentasi kulitberminyak jeragat jeragat").split()
+           "pigmentasi pigmentasi jeragat pigmentasi kulitterbakar pigmentasi pigmentasi kulitberminyak jeragat jeragat "
+           "jeragat kulitkusam pigmentasi warnakulittaksekata sinaranuv").split()
 
 
 def captions():
