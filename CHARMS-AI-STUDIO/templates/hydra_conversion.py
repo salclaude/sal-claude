@@ -242,15 +242,18 @@ def build(i, spec):
     return folder, total
 
 
-TAGS = "#charmscosmeticskincare #hydrafresh #tintedmoisturiser #sunscreenspf50 #jeragat #skincaremalaysia"
+# Maksimum 5 hashtag: 3 hashtag brand, 1 produk, 1 masalah kulit
+TAGS = "#charmscosmeticskincare #charmslover #charmshalaljakim #hydrafreshtintedmoisturiserspf50"
+PROBLEM = ("jeragat pigmentasi tompokgelap pigmentasi kulitterbakar pigmentasi sinaranuv jeragat penuaankulit jeragat "
+           "pigmentasi pigmentasi jeragat pigmentasi kulitterbakar pigmentasi pigmentasi kulitberminyak jeragat jeragat").split()
 
 
 def captions():
     out = ["# Caption TikTok: CHARMS Hydra Fresh Tinted Moisturiser (objektif Conversion)\n"]
     for i, s in enumerate(V, 1):
-        out.append(f"## Video {i:02d}\n\n{s[0]} 🌿\nCHARMS Hydra Fresh Tinted Moisturiser SPF50+ PA++++ ialah tinted moisturiser "
-                   f"dengan Organic Aloe Vera, Olive Oil dan Vitamin E. {s[5] or 'Moisturiser, sunscreen dan tint dalam satu langkah.'}\n"
-                   f"{s[7]} Tekan beg kuning sekarang. 🛒\n\n{TAGS}\n")
+        out.append(f"## Video {i:02d}\n\n{s[0]} 🌿\n\nHydra Fresh Tinted Moisturiser SPF50+ PA++++: "
+                   f"moisturiser, sunscreen dan tint dalam satu.\n\n{s[7]} Tekan beg kuning sekarang. 🛒\n\n"
+                   f"{TAGS} #{PROBLEM[i - 1]}\n")
     (OUT / "caption.md").write_text("\n".join(out))
 
 

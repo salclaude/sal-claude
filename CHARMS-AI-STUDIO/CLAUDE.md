@@ -62,6 +62,13 @@ dengan krim `#FBF6EC`, coklat gelap `#3A2A22` dan emas `#B8924A`.
   Jika tiada gambar, minta daripada pengguna atau minta kebenaran untuk menjana ilustrasi.
 - Setiap video mesti disertakan caption post (`caption.md`). Caption post bukan subtitle.
 
+### Caption dan post TikTok
+- Caption pendek, berperenggan, mesra carian TikTok.
+- Tepat 5 hashtag: `#charmscosmeticskincare #charmslover #charmshalaljakim`, hashtag nama produk
+  (contoh `#hydrafreshtintedmoisturiserspf50`, `#advancenightspa`) dan hashtag masalah kulit (contoh `#jeragat`).
+- Post sebagai draf. Dalam app: muzik daripada Commercial Music Library, beg kuning, disclosure "Your brand", cover.
+- Jadual antara 4 pagi hingga 12 malam. TikTok hadkan 5 draf menunggu dalam 24 jam.
+
 ## 8. Audio
 - **Tiada muzik background.** Muzik ditambah di TikTok.
 - Kekalkan suara asal, bersihkan bunyi bising dan seragamkan kelantangan (sasaran sekitar -14 LUFS).
