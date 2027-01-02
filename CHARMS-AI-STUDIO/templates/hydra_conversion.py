@@ -19,7 +19,9 @@ def ff(*a): subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, a)], check=
 WM = ("delogo=x=4:y=382:w=100:h=82:enable='lt(t,3.4)',"
       "delogo=x=372:y=636:w=90:h=82:enable='gt(t,3.1)',")
 FULL = "scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,unsharp=5:5:0.6"
-CARD = "scale=870:820:force_original_aspect_ratio=increase:flags=lanczos,crop=870:820,unsharp=5:5:0.5"
+CARD = ("split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,gblur=sigma=36,"
+        "eq=brightness=-0.12[bg];[b]scale=1080:-2:flags=lanczos,unsharp=5:5:0.5,format=yuva420p,"
+        "geq=lum='p(X,Y)':cb='p(X,Y)':cr='p(X,Y)':a='255*clip(min(Y,H-1-Y)/90,0,1)'[fg];[bg][fg]overlay=0:(H-h)/2+40")
 
 
 def clip(name, src, ss, dur, vf):
@@ -96,7 +98,7 @@ V = [
     ("Pipi berjeragat, dah guna sunscreen?", "face", "sunA", "uv", "demoC", F4, "texA", C1, False),
     ("Sunscreen, moisturiser dan BB cream sekali?", "jarC", "sunB", "dark", "demoA", None, "holdB", C4, True),
 ]
-VOICE_SUBS = [(0.0, 1.7, "Balm ni ada tiga function."), (1.8, 3.9, "Dalam ni ada moisturiser, sunscreen dan juga BB cream."),
+VOICE_SUBS = [(0.0, 1.7, "Dalam ni ada tiga function."), (1.8, 3.9, "Dalam ni ada moisturiser, sunscreen dan juga BB cream."),
               (4.0, 6.9, "Tak payah lagi nak beli asing-asing, jimat poket korang.")]
 PAIN_TAG = {"face", "compare", "sunA", "sunB", "melano", "triggers"}
 
@@ -129,20 +131,19 @@ CSS = """
 body{margin:0;background:#FBF6EC}
 #root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#FBF6EC;color:#3A2A22;font-family:PO}
 .full{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
-.cardv{position:absolute;left:60px;top:565px;width:870px;height:820px;border-radius:44px;object-fit:cover}
-.bg{position:absolute;inset:0;background:radial-gradient(circle at 30% 15%,#FFFDF8,#F3E8D6)}
-.o{position:absolute;inset:0}
+.cardv{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.o{position:absolute;inset:0;color:#fff;text-shadow:0 2px 4px rgba(30,18,10,.95),0 0 16px rgba(30,18,10,.85),0 0 40px rgba(30,18,10,.6)}
 .box{position:absolute;left:60px;width:870px;text-align:center;box-sizing:border-box}
-.bottom{bottom:490px;background:rgba(251,246,236,.94);border:3px solid #B8924A;border-radius:36px;padding:30px 36px;box-shadow:0 14px 40px rgba(58,42,34,.22)}
+.bottom{bottom:500px}
 .top{top:280px;height:265px;display:flex;flex-direction:column;justify-content:center}
-h1{font:700 74px/1.16 PF;margin:0;text-wrap:balance}
-h2{font:700 54px/1.22 PF;margin:0;text-wrap:balance}
-p{font:500 38px/1.35 PO;margin:12px 0 0;color:#7A5A2E;text-wrap:balance}
-.eyebrow{font:600 28px PO;letter-spacing:7px;color:#A8823A;margin-bottom:14px}
-.line{width:130px;height:3px;background:#B8924A;margin:18px auto 0}
-.note{position:absolute;left:60px;width:870px;top:1396px;text-align:center;font:500 26px PO;color:#7A6A5E}
-.tag{position:absolute;left:245px;width:500px;top:1260px;background:#FBF6EC;border:3px solid #B8924A;border-radius:60px;padding:16px 0;text-align:center;font:700 48px PF}
-.btn{display:inline-block;background:#3A2A22;color:#FBE9C0;border-radius:70px;padding:22px 44px;font:600 44px PO}
+h1{font:700 78px/1.16 PF;margin:0;text-wrap:balance}
+h2{font:700 58px/1.22 PF;margin:0;text-wrap:balance}
+p{font:600 40px/1.35 PO;margin:12px 0 0;color:#FFE9B8;text-wrap:balance}
+.eyebrow{font:600 30px PO;letter-spacing:7px;color:#FFD98A;margin-bottom:14px}
+.line{width:130px;height:3px;background:#FFD98A;margin:18px auto 0}
+.note{position:absolute;left:60px;width:870px;top:1392px;text-align:center;font:500 28px PO}
+.tag{position:absolute;left:60px;width:870px;top:1270px;text-align:center;font:700 66px PF}
+.btn{display:inline-block;color:#FFD98A;font:600 50px PO;border-bottom:3px solid #FFD98A;padding-bottom:6px}
 .sweep{position:absolute;top:0;left:0;width:260px;height:1920px;z-index:90;opacity:0;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,226,160,.55),transparent)}
 """
 
@@ -166,8 +167,7 @@ def build(i, spec):
         if anim: js.append(f'tl.fromTo("#{id} .in",{{opacity:0,y:36}},{{opacity:1,y:0,duration:.45,stagger:.12,ease:"power3.out"}},{round(start + .12, 2)});')
 
     def bg(id, start, dur, z, fade=True):
-        over(id, start, dur, z, '<div class="bg"></div>', anim=False)
-        if fade: js.append(f'tl.fromTo("#{id}",{{opacity:0}},{{opacity:1,duration:.3}},{start});')
+        pass
 
     def foot(key, k):
         src, ss, vf = FOOT[key]
@@ -197,7 +197,7 @@ def build(i, spec):
             over(f"s{j}", round(st[2] + a, 2), round(b - a, 2), 32, f'<div class="box bottom"><h2 class="in">{escape(text)}</h2></div>')
         els.append(f'<audio id="vo" src="assets/suara.wav" data-start="{st[2]}" data-duration="6.9" data-volume="1"></audio>')
     else:
-        over("o3", st[2], length(2), 32, f'<div class="box bottom"><div class="eyebrow in">DEMO MAMI</div><h2 class="in">{escape(point)}</h2></div>')
+        over("o3", st[2], length(2), 32, f'<div class="box bottom"><div class="eyebrow in">DEMO SALLY</div><h2 class="in">{escape(point)}</h2></div>')
     # 4 Bahan: tiga visual bergilir, satu teks kekal
     part = round(d[3] / 3, 2)
     order = [("aloe", "Aloe Vera"), ("olive" if i % 2 else "oliveoil", "Olive Oil"), ("vite", "Vitamin E")]

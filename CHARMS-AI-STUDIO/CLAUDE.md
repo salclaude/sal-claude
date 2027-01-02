@@ -49,8 +49,9 @@ dengan krim `#FBF6EC`, coklat gelap `#3A2A22` dan emas `#B8924A`.
 - **Isi:** setiap point dipaparkan 3–4 saat supaya sempat dibaca.
 - Buang "urm", "aaa", senyap panjang, ulangan dan babak janggal.
 - **Subtitle dan teks pada skrin: perlu** (arahan baharu founder). Letak terus dalam video, dalam safe zone.
-- Setiap video ada: visual masalah kulit, visual hiperpigmentasi atau pendedahan UV, demo Mami,
+- Setiap video ada: visual masalah kulit, visual hiperpigmentasi atau pendedahan UV, demo Sally,
   visual setiap ingredient yang disebut, dan footage produk yang disebut.
+- Teks terapung sahaja: **jangan letak frame atau kotak putih**. Label demo ialah "Demo Sally".
 - Transition lembut. CTA berdurasi 3 saat, ringkas, dengan sebab, contoh "Tekan beg kuning sekarang."
 - Video conversion: kurang daripada 20 saat.
 - Sijil dan footage founder (kilang, pembentangan kajian) digunakan apabila ayat memerlukannya.
