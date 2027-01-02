@@ -94,7 +94,7 @@ V = [
     ("Moisturiser dan sunscreen berasingan?", "texB", "sunA", "uvab", "demoC", None, "jarB", C3, True),
     ("Duduk tepi tingkap sepanjang hari?", "sunB", "compare", "cloud", "demoD", F6, "sizeB", C4, False),
     ("Nak kulit nampak segar tanpa solek tebal?", "demoD", "melano", "trig", "demoA", F3, "texC", C5, False),
-    ("Muka berminyak tapi rasa kering?", "jarD", "triggers", "dark", "demoB", F5, "holdA", C2, False),
+    ("Muka berminyak tapi rasa kering?", "jarD", "melano", "dark", "demoB", F5, "holdA", C2, False),
     ("Pipi berjeragat, dah guna sunscreen?", "face", "sunA", "uv", "demoC", F4, "texA", C1, False),
     ("Sunscreen, moisturiser dan BB cream sekali?", "jarC", "sunB", "dark", "demoA", None, "holdB", C4, True),
 ]
